@@ -1,18 +1,18 @@
 # Kết quả benchmark
 
-Sinh tự động bởi `benchmark/calibrate.py` ngày 2026-11-21. Bộ dữ liệu: `benchmark/dataset.jsonl` (16156 dòng, 6091 tấn công), tạo bởi `benchmark/build_dataset.py`.
+Sinh tự động bởi `benchmark/calibrate.py` ngày 2026-11-30. Bộ dữ liệu: `benchmark/dataset.jsonl` (16156 dòng, 6091 tấn công), tạo bởi `benchmark/build_dataset.py`.
 Train 11176 / test 4980 dòng, tách theo domain gốc. **Mọi con số đều đo trên tập test.**
 
 ## Mô hình hợp nhất (fusion)
 
 | engine | trọng số |
 |---|---|
-| unicode | 16.2022 |
+| unicode | 16.28 |
 | idna | 0.0 |
-| brand | 11.4372 |
-| combosquat | 7.1554 |
-| visual | 7.8006 |
-| *bias* | -1.8614 |
+| brand | 11.4703 |
+| combosquat | 7.2571 |
+| visual | 7.8286 |
+| *bias* | -1.8809 |
 
 ## Mô hình đã hiệu chỉnh so với luật mức độ nghiêm trọng
 
@@ -23,7 +23,7 @@ Train 11176 / test 4980 dòng, tách theo domain gốc. **Mọi con số đều 
 | luật mức độ, không hiệu chỉnh: SUSPICIOUS trở lên | 0.9675 | 0.7733 | 0.8595 | 0.0153 |
 | luật mức độ, không hiệu chỉnh: MALICIOUS | 1.0 | 0.072 | 0.1343 | 0.0 |
 
-ROC-AUC **0.9384**, Brier score 0.0572, sai số hiệu chỉnh kỳ vọng (ECE) 0.0644.
+ROC-AUC **0.9384**, Brier score 0.0571, sai số hiệu chỉnh kỳ vọng (ECE) 0.0632.
 
 ## Quy tắc visual-only
 
@@ -44,8 +44,8 @@ Ngưỡng chọn trên tập train theo mục tiêu tỷ lệ báo nhầm, đo l
 | profile | ngưỡng SUSPICIOUS | recall | báo nhầm / 10k | ngưỡng MALICIOUS | recall | báo nhầm / 10k |
 |---|---|---|---|---|---|---|
 | default | 0.5000 | 0.8826 | 156.0 | 0.9000 | 0.5806 | 26.0 |
-| banking | 0.2799 | 0.8853 | 156.0 | 0.2799 | 0.7002 | 153.0 |
-| browser | 0.8662 | 0.6542 | 26.0 | 0.9819 | 0.1423 | 6.0 |
+| banking | 0.2771 | 0.8853 | 156.0 | 0.2771 | 0.7002 | 153.0 |
+| browser | 0.8680 | 0.6542 | 26.0 | 0.9822 | 0.1423 | 6.0 |
 
 ## Các điểm vận hành
 
@@ -53,9 +53,9 @@ Muốn tự đặt ngân sách báo nhầm: chọn một dòng (`--max-fpr`). C�
 
 | mục tiêu FPR tối đa (train) | ngưỡng | recall (test) | FPR (test) | báo nhầm / 10k (test) |
 |---|---|---|---|---|
-| 0.0005 | 0.9819 | 0.1883 | 0.0006 | 6.0 |
-| 0.002 | 0.8662 | 0.6542 | 0.0026 | 26.0 |
-| 0.02 | 0.2799 | 0.8853 | 0.0156 | 156.0 |
+| 0.0005 | 0.9822 | 0.1883 | 0.0006 | 6.0 |
+| 0.002 | 0.8680 | 0.6542 | 0.0026 | 26.0 |
+| 0.02 | 0.2771 | 0.8853 | 0.0156 | 156.0 |
 
 ## Golden corpus (10 nhóm test bắt buộc)
 
@@ -88,7 +88,7 @@ Muốn tự đặt ngân sách báo nhầm: chọn một dòng (`--max-fpr`). C�
 
 | p50 | p95 | p99 | lớn nhất | trung bình | thông lượng | lần gọi đầu (nạp dữ liệu) |
 |---|---|---|---|---|---|---|
-| 0.80 ms | 1.34 ms | 1.90 ms | 3.87 ms | 0.86 ms | 1165 domain/giây | 99 ms |
+| 0.61 ms | 1.11 ms | 1.54 ms | 8.54 ms | 0.66 ms | 1509 domain/giây | 67 ms |
 
 ## Độ tin cậy của xác suất (reliability)
 
@@ -96,12 +96,12 @@ Xác suất dự đoán so với tỷ lệ tấn công thật trong từng kho�
 
 | khoảng dự đoán | số dòng | dự đoán trung bình | tỷ lệ tấn công thực tế |
 |---|---|---|---|
-| 0.1-0.2 | 3294 | 0.135 | 0.064 |
-| 0.2-0.3 | 1 | 0.253 | 1.000 |
-| 0.4-0.5 | 5 | 0.425 | 1.000 |
-| 0.6-0.7 | 200 | 0.639 | 1.000 |
-| 0.7-0.8 | 2 | 0.779 | 0.500 |
-| 0.8-0.9 | 262 | 0.848 | 0.847 |
+| 0.1-0.2 | 3294 | 0.132 | 0.064 |
+| 0.2-0.3 | 1 | 0.250 | 1.000 |
+| 0.4-0.5 | 5 | 0.422 | 1.000 |
+| 0.6-0.7 | 200 | 0.637 | 1.000 |
+| 0.7-0.8 | 2 | 0.777 | 0.500 |
+| 0.8-0.9 | 262 | 0.852 | 0.847 |
 | 0.9-1.0 | 1216 | 0.984 | 0.993 |
 
 ## Phát hiện theo loại

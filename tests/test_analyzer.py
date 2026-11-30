@@ -34,6 +34,8 @@ def test_malicious(raw):   # each has Unicode evidence, not only visual similari
 
 @pytest.mark.parametrize("raw, kind", [
     ("paypal-login.com", "brand_in_host"),
+    ("zalo-login.com", "brand_in_host"),      # 4-letter brand: whole hyphen token next to a lure word
+    ("verify-momo.vn", "brand_in_host"),
     ("gooogle.com", "brand_typosquat"),
     ("ex\u0430mple.com", "mixed_script"),
     ("paypal.net", "brand_unofficial"),
@@ -51,6 +53,7 @@ def test_flagged(raw, kind):
     "\u0441\u0430\u0439\u0442.\u0440\u0444",  # сайт.рф — legit all-Cyrillic domain
     "Nguy\u1ec5n V\u0103n A",          # Vietnamese name
     "\u6771\u4eac\u3068\u3046\u304d\u3087.jp",  # Han + Hiragana is normal Japanese
+    "momo-sushi.com", "zalora.com", "momo.vn",   # short brand without a lure word, inside a word, official
 ])
 def test_safe(raw):
     report = analyze(raw)

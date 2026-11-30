@@ -85,6 +85,7 @@ Engine `idna` có trọng số 0 sau hiệu chỉnh: một chuỗi không hợp 
 **Engine `combosquat`** — tên thương hiệu đặt trên domain không chính thức:
 - tên site đúng bằng từ khóa nhưng khác đuôi → `brand_unofficial` (`google.ca`);
 - từ khóa nằm trong host, kể cả khi bị chia bởi dấu chấm / gạch → `brand_in_host` (`paypal-login.com`, `am.azon.com`).
+- từ khóa ngắn hơn 5 ký tự (`momo`, `zalo`) là từ thường hoặc tên người, nên chỉ tính khi là cả một token tách bằng dấu chấm / gạch **và** đứng cùng một từ mồi (`login`, `verify`, `wallet`, `support`...) → `brand_in_host` (`zalo-login.com`, `verify-momo.vn`; không phải `momo-sushi.com`, `zalora.com`).
 
 Tách combosquat thành engine riêng là một phát hiện từ benchmark: domain thật của chính thương hiệu (`amazon.co.uk`, `google-analytics.com`) và combosquat lừa đảo có cùng dạng, nên cần một trọng số riêng học từ dữ liệu.
 
