@@ -51,6 +51,7 @@ Nhiều tên miền lừa đảo không dùng Unicode. UTS #39 chỉ liệt kê 
 
 - **Trọng số lấy từ đâu:** cặp giống hệt lấy tự động từ `confusables.txt` (chi phí 0). Chỉ các cặp *gần giống* nằm trong bảng `NEAR` nhỏ, giới hạn ở `a-z 0-9 -`, nên không phụ thuộc phiên bản Unicode. Test báo lỗi nếu một cặp `NEAR` trở thành "giống hệt" trong dữ liệu chính thức.
 - **Gõ sai không phải giả mạo hình ảnh:** thay ký tự ngoài bảng tốn trọn 1, nên `paypak`, `shoppe` (khoảng cách 1.0) chỉ là typosquat. Khoảng cách ≤ 0.5 (tối đa "nửa ký tự" khác biệt) được báo `brand_visual`.
+- **Cả subdomain:** với domain không chính thức, engine đọc cả các nhãn bên trái domain đăng ký và từng phần tách bằng gạch nối (`paypai.example.org`, `clropbox-login.example.org`), chỉ với từ khóa từ 5 ký tự. Tenant của suffix riêng trên PSL (`x.github.io`) là một domain đăng ký, nên chỉ đọc các nhãn bên trong tenant đó.
 - So sánh cả từng phần tách theo dấu `-` (`paypai-login.com`) và tên hiển thị (`5hopee Official`).
 - Điểm liên tục `1 − khoảng cách` là đầu vào của fusion; ngưỡng thật do benchmark quyết định.
 - **Chỉ là tín hiệu hỗ trợ:** độ giống hình ảnh phụ thuộc font, cỡ chữ, kerning và trình hiển thị, nên một mình nó không bao giờ dẫn tới MALICIOUS (xem [mục 5](#5-ba-loại-bằng-chứng-và-quy-tắc-visual-only)).
