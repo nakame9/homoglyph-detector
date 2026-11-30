@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from ..context import Context, registrable
-from ..unicode_data import confusable_type, skeleton
+from ..unicode_data import confusable_type, domain_skeleton
 from ..visual import MAX_VISUAL_DISTANCE, visual_similarity
 from .base import MIN_FUZZY_LEN, EngineResult, is_official, resemblance_basis, typed
 
@@ -34,10 +34,10 @@ def _brands_host(host: str, brands: list[dict], result: EngineResult) -> None:
     if is_official(host, brands):
         result.add("allowlisted", "info", f"'{rd}' is an official brand domain")
         return
-    rd_skel, label_skel = skeleton(rd), skeleton(label)
+    rd_skel, label_skel = domain_skeleton(rd), domain_skeleton(label)
     for brand in brands:
         name = brand["name"]
-        hit = next((d for d in brand["domains"] if skeleton(d) == rd_skel), None)
+        hit = next((d for d in brand["domains"] if domain_skeleton(d) == rd_skel), None)
         if hit:
             kind = confusable_type(label, registrable(hit)[1])
             result.add("brand_homograph", "critical", f"Impersonates {name}: renders like '{hit}'{typed(kind)}",
@@ -45,7 +45,7 @@ def _brands_host(host: str, brands: list[dict], result: EngineResult) -> None:
             continue
         # keywords plus the names of the official domains ('office' from office.com)
         for kw in dict.fromkeys([*brand["keywords"], *_domain_names(brand)]):
-            kw_skel = skeleton(kw)
+            kw_skel = domain_skeleton(kw)
             if label_skel == kw_skel and label != kw:
                 kind = confusable_type(label, kw)
                 result.add("brand_homograph", "high", f"Name '{label}' renders like {name} keyword '{kw}'{typed(kind)}",
@@ -65,10 +65,10 @@ def _brands_host(host: str, brands: list[dict], result: EngineResult) -> None:
 
 def _brands_name(name: str, brands: list[dict], result: EngineResult) -> None:
     for word in name.split():
-        word_skel = skeleton(word)
+        word_skel = domain_skeleton(word)
         for brand in brands:
             for kw in brand["keywords"]:
-                if word.lower() != kw and word_skel == skeleton(kw):
+                if word.lower() != kw and word_skel == domain_skeleton(kw):
                     kind = confusable_type(word, kw)
                     result.add("brand_homograph", "high",
                                f"'{word}' renders like {brand['name']} keyword '{kw}'{typed(kind)}",

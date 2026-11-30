@@ -3,6 +3,10 @@
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Chưa phát hành]
+### Thay đổi
+- **`skeleton()` nay đúng transform UTS #39: phân biệt hoa/thường và idempotent.** Trước đây hàm hạ chữ thường ở cuối, nên `skeleton("M")` là `"m"` còn `skeleton("m")` là `"rn"`, và gọi hai lần cho kết quả khác. Nay `skeleton("M") == "M"`. Ai cần so sánh không phân biệt hoa/thường như trước thì dùng hàm mới `domain_skeleton()`.
+### Thêm
+- **`domain_skeleton()`**: lặp `skeleton()` rồi hạ chữ thường đến khi không đổi. Giữ các va chạm người đọc tên miền thấy (`0`/`o`, `1`/`l`, `I`/`l`, `M`/`rn`), luôn chữ thường và idempotent. Mọi engine và trường `skeleton` của báo cáo dùng hàm này. Calibration và golden corpus không đổi. Có cache giới hạn 4096 mục, nên phân tích nhanh hơn khoảng 35% trên máy đo (0,97 → 0,63 ms/domain).
 
 ## [0.14.0] - 2026-11-30
 ### Sửa

@@ -16,7 +16,7 @@ import unicodedata
 from functools import cache
 from typing import NamedTuple
 
-from .unicode_data import _confusables, skeleton
+from .unicode_data import _confusables, domain_skeleton
 
 DOMAIN_CHARS = set(string.ascii_lowercase + string.digits + "-")
 MAX_VISUAL_DISTANCE = 0.5  # at most "half a character" of visible difference
@@ -64,7 +64,7 @@ def _cheap_pairs() -> dict[str, list[tuple[str, str, int]]]:
 def _visual_text(value: str) -> tuple[str, int]:
     if value.isascii():
         return value, 0
-    skel = skeleton(value)
+    skel = domain_skeleton(value)
     plain = "".join(ch for ch in skel if unicodedata.category(ch) != "Mn")
     return plain, len(skel) - len(plain)
 
