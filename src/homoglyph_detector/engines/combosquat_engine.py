@@ -6,6 +6,11 @@ from ..context import Context, registrable, userinfo_domain
 from ..unicode_data import domain_skeleton
 from .base import MIN_FUZZY_LEN, EngineResult, is_official
 
+# Words phishing pairs with a brand. A brand keyword shorter than MIN_FUZZY_LEN ('momo', 'zalo') is a common
+# word or name, so it counts only as a whole hyphen/dot token next to one of these ('zalo-login', not 'momo-sushi').
+LURE_WORDS = frozenset({"login", "signin", "logon", "verify", "verification", "secure", "security", "account",
+                        "wallet", "update", "support", "help", "auth", "confirm", "payment", "recovery", "unlock"})
+
 
 def combosquat_engine(ctx: Context, brands: list[dict]) -> EngineResult:
     result = EngineResult("combosquat")
@@ -33,6 +38,8 @@ def combosquat_engine(ctx: Context, brands: list[dict]) -> EngineResult:
     if owner or ctx.ip:   # an official host is not a squat of itself; an address carries no brand name
         return result.noisy_or()
     plain = host.replace(".", "").replace("-", "")   # also 'am.azon.com', 'pay-pal-login'
+    tokens = set(host.replace(".", "-").split("-"))
+    lure = sorted(tokens & LURE_WORDS)
     squashed = domain_skeleton(plain)
     for brand in brands:
         for kw in brand["keywords"]:
@@ -46,5 +53,10 @@ def combosquat_engine(ctx: Context, brands: list[dict]) -> EngineResult:
                            f"Contains {brand['name']} keyword '{kw}' on unofficial domain '{rd}'",
                            brand=brand["name"], keyword=kw,
                            basis="name" if kw in plain else "visual")   # 'rnicrosoft-login' only via rn ~ m
+                break
+            if len(kw) < MIN_FUZZY_LEN and kw in tokens and lure:
+                result.add("brand_in_host", "medium",
+                           f"Uses {brand['name']} keyword '{kw}' next to '{lure[0]}' on unofficial domain '{rd}'",
+                           brand=brand["name"], keyword=kw, lure=lure[0], basis="name")
                 break
     return result.noisy_or()
