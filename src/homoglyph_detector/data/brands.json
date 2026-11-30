@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "name": "homoglyph-detector default brands",
-  "version": "1.1.0",
-  "updated": "2026-11-21",
+  "version": "1.2.0",
+  "updated": "2026-11-30",
   "description": "Brands protected out of the box. Add your own with --brands or HOMOGLYPH_BRANDS (same format); bump 'version' on every change and run scripts/seal_data.py.",
   "brands": [
     {"id": "apple", "name": "Apple", "category": "technology", "country": "global", "domains": ["apple.com", "icloud.com"], "keywords": ["apple", "icloud"]},
@@ -17,6 +17,10 @@
     {"id": "techcombank", "name": "Techcombank", "category": "banking", "country": "VN", "domains": ["techcombank.com.vn", "techcombank.com"], "keywords": ["techcombank"]},
     {"id": "momo", "name": "MoMo", "category": "payments", "country": "VN", "domains": ["momo.vn"], "keywords": ["momo"]},
     {"id": "shopee", "name": "Shopee", "category": "e-commerce", "country": "VN", "domains": ["shopee.vn", "shopee.com"], "keywords": ["shopee"]},
-    {"id": "zalo", "name": "Zalo", "category": "messaging", "country": "VN", "domains": ["zalo.me", "zalo.vn"], "keywords": ["zalo"]}
+    {"id": "zalo", "name": "Zalo", "category": "messaging", "country": "VN", "domains": ["zalo.me", "zalo.vn"], "keywords": ["zalo"]},
+    {"id": "usps", "name": "USPS", "category": "postal", "country": "US", "domains": ["usps.com"], "keywords": ["usps"]},
+    {"id": "ledger", "name": "Ledger", "category": "crypto", "country": "global", "domains": ["ledger.com"], "keywords": ["ledger"]},
+    {"id": "coinbase", "name": "Coinbase", "category": "crypto", "country": "global", "domains": ["coinbase.com"], "keywords": ["coinbase"]},
+    {"id": "metamask", "name": "MetaMask", "category": "crypto", "country": "global", "domains": ["metamask.com", "metamask.io"], "keywords": ["metamask"]}
   ]
 }
