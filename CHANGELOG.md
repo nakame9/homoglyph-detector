@@ -3,6 +3,8 @@
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Chưa phát hành]
+
+## [0.14.0] - 2026-11-30
 ### Sửa
 - **Host opaque không còn bị giải mã rồi đưa vào allowlist.** `git://%70aypal.com/` trước đây được đọc là `paypal.com` và ra SAFE, dù trình duyệt giữ nguyên host `%70aypal.com`. Mọi URL có scheme không đặc biệt (không phải http, https, ws, wss, ftp, file) nay ra `unsupported/opaque_host`, SUSPICIOUS, host giữ đúng như viết.
 - **Ký tự mới hơn Unicode của Python không còn bị báo là lỗi bidi.** Bảng Unicode đi kèm mới hơn cơ sở dữ liệu Unicode của Python (3.13 là 15.1), nên `https://ᲊ.com/` từng ra `rejected/invalid_bidi`. Nay ra `unsupported/unicode_newer_than_runtime` cho URL, domain và email, kiểm tra trước khi gọi IDNA.
