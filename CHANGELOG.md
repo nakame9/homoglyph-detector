@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 ### Sửa
 - **Thương hiệu tên ngắn được bảo vệ khỏi combosquat.** `zalo-login.com`, `momo-wallet.com` từng ra SAFE vì từ khóa dưới 5 ký tự bị bỏ qua. Nay từ khóa ngắn là cả một token (tách bằng dấu chấm/gạch) đứng cùng một từ mồi (`login`, `verify`, `wallet`...) ra `brand_in_host`. `momo-sushi.com`, `zalora.com` vẫn SAFE. Calibration fit lại. Cổng web thật: 0 domain CrUX mới bị gắn cờ, không mất tấn công; thêm 4 ca adversarial và 21 tấn công tổng hợp bị bắt.
+- **Lookalike thị giác ở subdomain không còn bị bỏ qua.** `paypai.example.org`, `clropbox.example.org` từng ra SAFE vì engine visual chỉ đọc nhãn của domain đăng ký. Nay đọc cả nhãn subdomain (chỉ với từ khóa từ 5 ký tự, chỉ trên domain không chính thức). Cổng web thật: 0 domain CrUX mới bị gắn cờ, không mất tấn công; thêm 5 host phishing thật bị bắt ở profile default (13 ở browser).
 ### Thay đổi
 - **`skeleton()` nay đúng transform UTS #39: phân biệt hoa/thường và idempotent.** Trước đây hàm hạ chữ thường ở cuối, nên `skeleton("M")` là `"m"` còn `skeleton("m")` là `"rn"`, và gọi hai lần cho kết quả khác. Nay `skeleton("M") == "M"`. Ai cần so sánh không phân biệt hoa/thường như trước thì dùng hàm mới `domain_skeleton()`.
 ### Thêm
