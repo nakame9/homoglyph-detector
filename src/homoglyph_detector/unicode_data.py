@@ -7,7 +7,7 @@ from __future__ import annotations
 import bisect
 import re
 import unicodedata
-from functools import cache
+from functools import cache, lru_cache
 from typing import Iterable
 
 from .integrity import DATA, read_verified  # noqa: F401  (DATA re-exported)
@@ -103,12 +103,28 @@ def data_versions() -> dict[str, str | None]:
 def skeleton(text: str) -> str:
     """§4 skeleton: NFD -> drop default-ignorables -> map each char to its prototype -> NFD.
 
-    Lower-cased at the end because domains are case-insensitive; this makes
-    '0' (-> 'O') collide with 'o' as a human reader would expect.
+    Exactly the UTS #39 transform: case-sensitive ('M' stays 'M', 'm' -> 'rn') and idempotent.
+    Compare domains with domain_skeleton().
     """
     table = _confusables()
     mapped = "".join(table.get(ch, ch) for ch in unicodedata.normalize("NFD", text) if not is_default_ignorable(ch))
-    return unicodedata.normalize("NFD", mapped).lower()
+    return unicodedata.normalize("NFD", mapped)
+
+
+@lru_cache(maxsize=4096)   # bounded: input comes from attackers; brand keywords and labels repeat
+def domain_skeleton(text: str) -> str:
+    """skeleton() and lower-case, repeated until nothing changes: what a reader of a case-insensitive name sees.
+
+    Mapping before lower-casing keeps 'I' -> 'l' and '0' -> 'O' -> 'o'; repeating makes 'M' -> 'm' -> 'rn'
+    match 'm', so the result is idempotent and never upper-case.
+    """
+    value = skeleton(text).lower()
+    for _ in range(8):   # Unicode 18 data settles in 2 rounds; more means broken data
+        nxt = skeleton(value).lower()
+        if nxt == value:
+            return value
+        value = nxt
+    raise ValueError(f"domain_skeleton did not settle for {text!r}")
 
 
 def resolved_script_set(text: Iterable[str]) -> set[str] | None:
@@ -150,7 +166,7 @@ def restriction_level(text: str) -> str:
 
 def confusable_type(x: str, y: str) -> str | None:
     """§4 classification of two confusable strings, or None if they are not confusable."""
-    if x == y or skeleton(x) != skeleton(y):
+    if x == y or domain_skeleton(x) != domain_skeleton(y):
         return None
     if is_single_script(x + y):
         return "single-script"

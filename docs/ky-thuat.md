@@ -17,7 +17,8 @@ Bối cảnh tấn công: kẻ gian đăng ký tên miền *trông giống* thư
 
 | Mục UTS #39 | Làm gì | Hàm | Ví dụ |
 |---|---|---|---|
-| §4 *skeleton* | NFD → bỏ ký tự default-ignorable → thay mỗi ký tự bằng "nguyên mẫu" trong `confusables.txt` → NFD. Hai chuỗi trông giống nhau khi skeleton bằng nhau | `skeleton()` | `pаypal`, `paypa1`, `paypal` có cùng skeleton |
+| §4 *skeleton* | NFD → bỏ ký tự default-ignorable → thay mỗi ký tự bằng "nguyên mẫu" trong `confusables.txt` → NFD. Hai chuỗi trông giống nhau khi skeleton bằng nhau. Đúng như chuẩn: phân biệt hoa/thường (`M` giữ nguyên, `m` → `rn`) và idempotent | `skeleton()` | `pаypal`, `paypa1`, `paypal` có cùng skeleton |
+| skeleton cho tên miền | lặp `skeleton()` rồi hạ chữ thường đến khi không đổi. Thay trước khi hạ nên giữ `I` → `l` và `0` → `O` → `o`; lặp nên `M` → `m` → `rn` khớp với `m`. Mọi engine và trường `skeleton` của báo cáo dùng hàm này | `domain_skeleton()` | `0`/`o`, `1`/`l`, `I`/`l`, `M`/`rn` va chạm; `i`/`l` thì không |
 | §4 *single-script confusable* | giống nhau và gộp lại vẫn chỉ dùng một script | `confusable_type()` | `rnicrosoft` ↔ `microsoft` |
 | §4 *mixed-script confusable* | giống nhau nhưng cần nhiều script | `confusable_type()` | `pаypal` ↔ `paypal` |
 | §4 *whole-script confusable* | mỗi chuỗi chỉ một script, nhưng khác script nhau; khó phát hiện nhất vì trình duyệt vẫn hiển thị bình thường | `confusable_type()` | `аррӏе` (Cyrillic) ↔ `apple` |

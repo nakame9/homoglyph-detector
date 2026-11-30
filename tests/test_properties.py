@@ -18,7 +18,7 @@ from homoglyph_detector.context import prepare, registrable
 from homoglyph_detector.engines import ENGINES
 from homoglyph_detector.engines.brand_engine import edit_distance
 from homoglyph_detector.scoring import probability
-from homoglyph_detector.unicode_data import _confusables, is_bidi_control, is_default_ignorable, script_of, skeleton
+from homoglyph_detector.unicode_data import _confusables, domain_skeleton, is_bidi_control, is_default_ignorable, script_of, skeleton
 from homoglyph_detector.visual import DOMAIN_CHARS, visual_similarity
 
 VERDICTS = {"SAFE", "SUSPICIOUS", "MALICIOUS"}
@@ -160,6 +160,12 @@ def test_vietnamese_is_never_seen_as_mixed_script(words):
 @given(st.text(max_size=30))
 def test_skeleton_ignores_canonical_equivalence(text):
     assert skeleton(unicodedata.normalize("NFC", text)) == skeleton(unicodedata.normalize("NFD", text))
+
+
+@given(st.text(max_size=30))
+def test_skeletons_are_idempotent(text):
+    assert skeleton(skeleton(text)) == skeleton(text)
+    assert domain_skeleton(domain_skeleton(text)) == domain_skeleton(text) == domain_skeleton(text).lower()
 
 
 ASCII_LABEL = st.text(st.sampled_from(sorted(DOMAIN_CHARS)), max_size=12)

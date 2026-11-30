@@ -4,9 +4,9 @@ from __future__ import annotations
 import unicodedata
 
 from ..context import Context
-from ..unicode_data import (LEVELS, confusable_type, is_allowed, is_bidi_control, is_default_ignorable,
-                            is_single_script, numbering_systems, repeated_marks, restriction_level, script_of,
-                            scripts_in, skeleton)
+from ..unicode_data import (LEVELS, confusable_type, domain_skeleton, is_allowed, is_bidi_control,
+                            is_default_ignorable, is_single_script, numbering_systems, repeated_marks,
+                            restriction_level, script_of, scripts_in)
 from .base import EngineResult, typed
 
 
@@ -27,7 +27,7 @@ def _check_characters(text: str, result: EngineResult, tld_scripts: set[str] = f
             result.add("mixed_script", severity,
                        f"'{part}' mixes scripts: {', '.join(sorted(scripts_in(part)))} (level: {level})",
                        scripts=sorted(scripts_in(part)), restriction_level=level)
-        skel = skeleton(part)
+        skel = domain_skeleton(part)
         if not part.isascii() and skel.isascii() and skel != part:
             kind = confusable_type(part, skel)
             # Chromium's IDN policy: a Cyrillic word that happens to look Latin ('орех') is ordinary under a
@@ -58,11 +58,11 @@ def _check_characters(text: str, result: EngineResult, tld_scripts: set[str] = f
                        f"Position {pos}: invisible U+{ord(ch):04X} {unicodedata.name(ch, '')}", **info)
         elif ch.isascii():
             continue
-        elif skeleton(ch).isascii() and skeleton(ch) != ch:
+        elif domain_skeleton(ch).isascii() and domain_skeleton(ch) != ch:
             # info: a Cyrillic 'а' inside a Russian word is just Russian; the evidence is at label level
             result.add("confusable_char", "info",
-                       f"Position {pos}: '{ch}' U+{ord(ch):04X} ({script_of(ch)}) looks like '{skeleton(ch)}'",
-                       **info, looks_like=skeleton(ch))
+                       f"Position {pos}: '{ch}' U+{ord(ch):04X} ({script_of(ch)}) looks like '{domain_skeleton(ch)}'",
+                       **info, looks_like=domain_skeleton(ch))
         elif not is_allowed(ch) and ch != " ":
             result.add("restricted_char", "low",
                        f"Position {pos}: '{ch}' U+{ord(ch):04X} is outside the UTS #39 identifier profile",

@@ -8,7 +8,7 @@ from .context import url_metadata
 from .brands import load, resolve
 from .engines import ENGINES, EngineResult, Finding
 from .scoring import at_base_rate, evidence_rule, evidence_summary, probability, profile, verdict
-from .unicode_data import skeleton
+from .unicode_data import domain_skeleton
 
 # Bidi embedding, override and isolate controls (UAX #9): reorder what a reader sees, so they are evidence even
 # in a host a browser rejects (P1-b). LRM / RLM / ALM only affect neutral characters and are left out.
@@ -106,7 +106,7 @@ def analyze(raw: str, brand_files: tuple[str, ...] = (), policy: str | dict | No
             f"needs review: {reason}, so the destination was not scored"
         if level == "SAFE":
             level = "SUSPICIOUS"
-    return Report(input=ctx.raw, input_type=ctx.input_type, target=ctx.text, skeleton=skeleton(ctx.text),
+    return Report(input=ctx.raw, input_type=ctx.input_type, target=ctx.text, skeleton=domain_skeleton(ctx.text),
                   a_label=ctx.a_label, parse_status=ctx.parse_status, parse_reason=ctx.parse_reason,
                   verdict=level, verdict_note=note, probability=round(p, 4),
                   risk_score=round(100 * p), evidence=evidence_summary(findings),

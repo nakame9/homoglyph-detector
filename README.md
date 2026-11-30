@@ -103,7 +103,6 @@ Các file báo cáo do script sinh ra; cách đọc số liệu: [docs/benchmark
 
 - Mở rộng brand database theo thương hiệu bị giả mạo nhiều nhất ngoài thực tế (Telegram, USPS, Ledger, Coinbase, MetaMask...).
 - Bảo vệ thương hiệu tên ngắn (`zalo-login.com`, `momo-wallet.com`) và lookalike nằm ở subdomain.
-- Sửa ngữ nghĩa chữ hoa/thường của `skeleton()`.
 - Thay chữ bằng số chưa có trong bảng (`3`→e, `4`→a, `7`→t): mới bắt được 47% ở kiểm thử adversarial.
 - Chế độ `.eml`, ký số brand database (Ed25519), báo cáo HTML cho chạy hàng loạt.
 
