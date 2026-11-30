@@ -101,7 +101,7 @@ Các file báo cáo do script sinh ra; cách đọc số liệu: [docs/benchmark
 
 ## Lộ trình
 
-- Mở rộng brand database theo thương hiệu bị giả mạo nhiều nhất ngoài thực tế (Telegram, USPS, Ledger, Coinbase, MetaMask...).
+- Mở rộng brand database theo thương hiệu bị giả mạo nhiều nhất ngoài thực tế (Telegram: cần cách khớp từ khóa không gắn cờ `letelegramme.fr`, `telegraf.com.ua`).
 - Thay chữ bằng số chưa có trong bảng (`3`→e, `4`→a, `7`→t): mới bắt được 47% ở kiểm thử adversarial.
 - Chế độ `.eml`, ký số brand database (Ed25519), báo cáo HTML cho chạy hàng loạt.
 
