@@ -78,8 +78,10 @@ def _authority(raw: str) -> tuple[str, str] | None:
     match = SCHEME.match(raw)
     scheme = match.group(1).lower() if match else ""
     rest = raw[match.end():] if match else raw
-    if scheme == "file":       # 'file:///etc/x' has an empty host, 'file://server/x' has one
-        return scheme, re.split(r"[/\\?#]", rest[2:], maxsplit=1)[0] if re.match(r"[/\\]{2}", rest) else ""
+    if scheme == "file":
+        authority = re.split(r"[/\\?#]", rest[2:], maxsplit=1)[0] if re.match(r"[/\\]{2}", rest) else ""
+        # A drive letter starts the file path even after two slashes.
+        return scheme, "" if re.fullmatch(r"[A-Za-z][:|]", authority) else authority
     if scheme in SPECIAL_SCHEMES or (not match and raw.startswith("//")):   # '//host' is read as http
         return scheme or "http", re.split(r"[/\\?#]", rest.lstrip("/\\"), maxsplit=1)[0]
     if match and rest.startswith("//"):
@@ -101,7 +103,11 @@ def _ipv4_number(part: str) -> int | None:
     base, digits = (16, part[2:]) if part[:2].lower() == "0x" else (8, part[1:]) if part[:1] == "0" and part[1:] \
         else (10, part)
     allowed = {16: "0123456789abcdef", 10: "0123456789", 8: "01234567"}[base]
-    return int(digits or "0", base) if all(ch in allowed for ch in digits.lower()) else None
+    digits = digits.lstrip("0")
+    # ponytail: at most 11 octal digits for any IPv4 number; _ipv4 checks the exact range.
+    if len(digits) > 11 or any(ch not in allowed for ch in digits.lower()):
+        return None
+    return int(digits or "0", base)
 
 
 def _ipv4(host: str) -> str | None:
@@ -210,15 +216,18 @@ def _parse_host(raw_host: str) -> tuple[str, str]:
 
 def classify(raw: str) -> tuple[str, str, str, str, str]:
     """Return (input_type, host_or_name, email_local_part_or_url_userinfo, parse_reason, ip).
-    URLs are read the way browsers (WHATWG) do; parse_reason is '' unless a browser would refuse the input."""
+    For URLs, parse_reason records browser rejections and hosts the detector cannot process."""
     raw = unicodedata.normalize("NFC", raw.strip())
     if not raw:
         return "name", "", "", "empty", ""
     url = _authority(_url_text(raw))   # browsers drop tabs and newlines anywhere in a URL
     if url:
         scheme, authority = url
-        userinfo, _, hostport = authority.rpartition("@")   # the host follows the last '@'
-        raw_host, port = _split_port(hostport)
+        if scheme == "file":
+            raw_host, userinfo, port = authority, "", None
+        else:
+            userinfo, _, hostport = authority.rpartition("@")   # the host follows the last '@'
+            raw_host, port = _split_port(hostport)
         host = unquote(raw_host)   # .hostname would lower-case non-ASCII; browsers percent-decode the host
         # leading zeros are allowed ('0080' is 80); _port_number keeps int() off a 4300+ digit string
         if port is not None and not re.fullmatch(r"[0-9]*", port) or port and _port_number(port) > 65535:
@@ -229,6 +238,8 @@ def classify(raw: str) -> tuple[str, str, str, str, str]:
             # an opaque host (git://, ssh://, ...): browsers neither percent-decode, lower-case nor IDNA-map it,
             # so 'git://%70aypal.com/' does not go to paypal.com; not scored rather than misread
             return "url", raw_host, unquote(userinfo), "opaque_host", ""
+        elif len(host) > MAX_INPUT_LENGTH:
+            reason, ip = "too_long", ""
         else:
             reason, ip = _parse_host(raw_host)
         return "url", host, unquote(userinfo), reason, ip
@@ -292,16 +303,23 @@ def prepare(raw: str) -> Context:
     return ctx
 
 
-def url_metadata(ctx: Context) -> tuple[str | None, int | None, bool, bool]:
-    """Scheme, explicit port, userinfo presence and query presence from the analyzed URL."""
+def destination_metadata(ctx: Context) -> tuple[str | None, str | None, int | None, bool, bool]:
+    """Scheme, destination host, explicit port, userinfo presence and query presence."""
+    host = (ctx.ip or ctx.a_label or ctx.browser_host or None) if ctx.parse_status == "ok" else None
     if ctx.input_type != "url":
-        return None, None, False, False
+        return None, host, None, False, False
     raw = _url_text(unicodedata.normalize("NFC", ctx.raw.strip()))
     scheme, authority = _authority(raw) or _authority("http://" + raw)
+    has_query = "?" in raw.partition("#")[0]
+    if scheme == "file":
+        if ctx.parse_status == "ok" and authority and not ctx.ip:
+            host = _browser_ascii(unquote(authority)) or None
+            if host == "localhost":
+                host = None
+        return scheme, host, None, False, has_query
     _, at, hostport = authority.rpartition("@")
     _, port = _split_port(hostport)
-    return scheme, _port_number(port) if port and ctx.parse_status == "ok" else None, bool(at), \
-        "?" in raw.partition("#")[0]
+    return scheme, host, _port_number(port) if port and host else None, bool(at), has_query
 
 
 @cache

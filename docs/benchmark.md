@@ -105,7 +105,9 @@ Với DNS resolver hay email gateway (tỷ lệ tấn công rất thấp), dùng
 
 ```bash
 pip install -e ".[dev,bench]"
-python benchmark/real_world.py    # lần đầu cần mạng; ~45 phút trên 2 lõi (điểm được cache theo phiên bản engine)
+python benchmark/real_world.py    # lần đầu cần mạng, khoảng 45 phút trên 2 lõi
 ```
+
+Benchmark dùng Brand DB đi kèm. Khóa cache điểm gồm mã nguồn, dữ liệu, Brand DB và phiên bản Python, IDNA, PSL.
 
 Dữ liệu thô không nằm trong repo: OpenPhish Community Feed chỉ cho dùng phi thương mại ([điều khoản](https://openphish.com/terms.html)). Script tải lại từ đúng commit đã ghim, chỉ giữ hostname (không giữ URL đầy đủ, vốn có thể chứa email nạn nhân), và cache vào `benchmark/.cache/` (không commit).

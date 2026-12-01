@@ -13,7 +13,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - run: python -m pip install -e ".[dev]"
       - run: python scripts/update_unicode_data.py
-      - run: pip install -e ".[dev]" && pytest -q
+      - run: python -m pytest -q
       - name: Fail if the bundled data is out of date
         run: git diff --stat --exit-code src/homoglyph_detector/data || { echo "::warning::New Unicode data available - run scripts/update_unicode_data.py"; exit 1; }

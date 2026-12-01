@@ -58,7 +58,7 @@ homoglyph-detector --verify                          # kiểm tra toàn vẹn d�
 | 0 | tất cả SAFE |
 | 1 | có SUSPICIOUS, gồm cả đầu vào không chấm được (`parse_status` khác `ok`) |
 | 2 | có MALICIOUS |
-| 3 | dữ liệu không qua kiểm tra, file không phải UTF-8, hoặc lô vượt giới hạn; không đưa kết luận |
+| 3 | tham số sai, dữ liệu không hợp lệ, file không phải UTF-8 hoặc lô vượt giới hạn |
 
 Dùng như thư viện:
 

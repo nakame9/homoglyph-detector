@@ -88,8 +88,9 @@ def test_cli_policies(capsys):
     assert json.loads(capsys.readouterr().out)[0]["profile"] == "browser"
     for bad in (["x.com", "--profile", "nope"], ["x.com", "--max-fpr", "abc"],
                 ["x.com", "--profile", "banking", "--max-fpr", "0.1,0.01"]):
-        with pytest.raises(SystemExit):
+        with pytest.raises(SystemExit) as error:
             main(bad)
+        assert error.value.code == 3 and capsys.readouterr().out == ""
 
 
 # --- base-rate (prior-shift) correction --------------------------------------------

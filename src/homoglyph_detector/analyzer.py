@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 
 from .context import REASONS, Context, classify, prepare, registrable  # noqa: F401  (re-exported)
-from .context import url_metadata
+from .context import destination_metadata
 from .brands import load, resolve
 from .engines import ENGINES, EngineResult, Finding
 from .scoring import at_base_rate, evidence_rule, evidence_summary, probability, profile, verdict
@@ -46,9 +46,9 @@ class Report:
         """Versioned report containing only the destination and fixed finding codes."""
         # ponytail: reuse the bounded parser for metadata; engines are not run a second time.
         ctx = None if self.parse_reason == "too_long" else prepare(self.input)
-        scheme, port, userinfo, query = url_metadata(ctx) if ctx else (None, None, None, None)
-        host = (ctx.ip or ctx.a_label or ctx.browser_host or None) if ctx and self.parse_status == "ok" else None
-        port = port if host else None
+        scheme, host, port, userinfo, query = destination_metadata(ctx) if ctx else (None, None, None, None, None)
+        if self.parse_status != "ok":
+            host = port = None
         destination = host
         if host and scheme:
             authority = f"[{host}]" if ":" in host else host

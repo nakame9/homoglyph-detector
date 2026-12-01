@@ -8,8 +8,9 @@ import os
 import sys
 import unicodedata
 from collections.abc import Iterator
+from io import TextIOWrapper
 from itertools import islice
-from typing import TextIO
+from typing import NoReturn, TextIO
 
 from . import __version__
 from .analyzer import Report, analyze
@@ -21,7 +22,7 @@ from .unicode_data import data_versions, is_default_ignorable
 
 ICON = {"SAFE": "✅", "SUSPICIOUS": "⚠\ufe0f ", "MALICIOUS": "🚨"}
 EXIT = {"SAFE": 0, "SUSPICIOUS": 1, "MALICIOUS": 2}
-DATA_ERROR = 3   # invalid data or resource limit: refuse to give a verdict
+DATA_ERROR = 3   # usage, data validation and batch limit errors
 CLOSED_PIPE = 128 + 13   # the output's reader went away (SIGPIPE); outside the 0-3 verdict contract
 MAX_BATCH_INPUTS = 256
 MAX_BATCH_CHARACTERS = 65_536
@@ -29,6 +30,11 @@ MAX_BATCH_CHARACTERS = 65_536
 
 class BatchLimitError(ValueError):
     """The complete batch cannot be processed within the resource budget."""
+
+
+class _ArgumentParser(argparse.ArgumentParser):
+    def exit(self, status: int = 0, message: str | None = None) -> NoReturn:
+        super().exit(DATA_ERROR if status == 2 else status, message)
 
 
 def unsafe(ch: str) -> bool:
@@ -81,11 +87,11 @@ def render(report: Report) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
+    parser = _ArgumentParser(
         prog="homoglyph-detector",
         description="Detect look-alike (homoglyph) domains, emails, URLs and names.",
         epilog="Exit code: 0 all safe, 1 something suspicious, 2 something malicious, "
-               "3 data failed validation or the batch exceeded a limit (no verdict given).",
+               "3 invalid arguments, invalid data or batch limit exceeded (no verdict given).",
     )
     parser.add_argument("inputs", nargs="*", help="domains, emails, URLs or names")
     parser.add_argument("-f", "--file", help="read one input per line ('-' for stdin)")
@@ -110,6 +116,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", action="store_true", help="show versions of the tool and its data")
     args = parser.parse_args(argv)
     try:
+        if isinstance(sys.stdout, TextIOWrapper) and not sys.stdout.isatty():
+            sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
         return _run(parser, args)
     except BrokenPipeError:   # the reader closed the pipe ('... | head -1'): not a data error
         try:   # stop the interpreter from flushing into the closed pipe again on exit
@@ -196,7 +204,12 @@ def _run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     if remaining < 0:
         raise BatchLimitError(f"batch exceeds {MAX_BATCH_CHARACTERS} Unicode characters; split the batch")
     if args.file:
-        stream = sys.stdin if args.file == "-" else open(args.file, encoding="utf-8")
+        if args.file == "-":
+            stream = sys.stdin
+            if isinstance(stream, TextIOWrapper) and not stream.isatty():
+                stream.reconfigure(encoding="utf-8", errors="strict")
+        else:
+            stream = open(args.file, encoding="utf-8")
         with stream:
             inputs.extend(islice(_file_inputs(stream, remaining), MAX_BATCH_INPUTS - len(inputs) + 1))
         if len(inputs) > MAX_BATCH_INPUTS:

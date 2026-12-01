@@ -5,4 +5,4 @@ from .visual import visual_similarity
 
 __all__ = ["analyze", "Report", "Finding", "skeleton", "domain_skeleton", "script_of", "confusable_type",
            "restriction_level", "visual_similarity"]
-__version__ = "0.14.0"
+__version__ = "0.15.0"

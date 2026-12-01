@@ -29,8 +29,9 @@ và giữ bảng mã thoát hiện có. `--json` và `Report.to_dict()` vẫn xu
   ASCII trình duyệt tra DNS (`example_.com`, `xn--n3h.com`); chẩn đoán IDNA vẫn nằm trong
   `findings`.
 - `input`, `host`, `port` là `null` khi không có đích chuẩn hóa, gồm tên hiển thị và
-  đầu vào bị từ chối. `scheme` là `null` với đầu vào ngoài dạng URL. `port` cũng là
-  `null` nếu URL không chỉ định port.
+  đầu vào bị từ chối. Với URL `file:` trỏ tới file cục bộ, ba trường này là `null`
+  và `scheme` là `file`. `scheme` là `null` với đầu vào ngoài dạng URL. `port` cũng
+  là `null` nếu URL không chỉ định port.
 - `has_userinfo` và `has_query` là cờ hiện diện, kể cả phần rỗng; cả hai là `null`
   khi `unsupported/too_long` vì không giữ chuỗi gốc để suy ra các cờ.
 - `parse_status`: `ok`, `rejected`, `unsupported`; `parse_reason` rỗng khi `ok`.

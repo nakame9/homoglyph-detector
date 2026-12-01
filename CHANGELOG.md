@@ -2,11 +2,17 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
-## [Chưa phát hành]
+## [0.15.0] - 2026-12-01
 ### Thêm
 - **Brand DB 1.2.0: thêm USPS, Ledger, Coinbase, MetaMask.** Nguồn domain chính thức: `usps.com` và `coinbase.com` (ô Website trong infobox Wikipedia tiếng Anh), `ledger.com` (ô "Site web" trong Wikipedia tiếng Pháp), `metamask.com` và `metamask.io` (`metamask.io` chuyển hướng 301 sang `metamask.com`; `portfolio.metamask.io`, `developer.metamask.io` vẫn được chính trang dùng). Cổng web thật: thêm 702 host phishing OpenPhish bị bắt ở profile default, không mất tấn công; 1 domain CrUX mới bị gắn cờ (`www.conibase.com.br`). Benchmark tổng hợp và calibration tạo lại. Sau khi fit lại, 5 ca lừa bằng userinfo (`https://paypal.com@evil.com/`) lên MALICIOUS ở profile `browser`.
 - Telegram **chưa** thêm: từ khóa `telegram` làm 5 domain CrUX hợp lệ bị gắn cờ (`letelegramme.fr`, `telegraf.com.ua`, `telegramvpn.org`...), vượt cổng 5 domain khi gộp với các brand trên.
 ### Sửa
+- Workflow Unicode cài phụ thuộc trước khi cập nhật dữ liệu.
+- Báo cáo tích hợp áp dụng quy tắc host của URL `file:`. Dạng file cục bộ với `localhost` hoặc ký tự ổ đĩa Windows có đích `null`.
+- CLI trả mã 3 khi tham số không hợp lệ. Mã 2 dành cho kết luận MALICIOUS.
+- Benchmark web thật dùng Brand DB đi kèm. Khóa cache tính cả nội dung Brand DB và phiên bản Python, IDNA, PSL.
+- Host URL quá dài trả `unsupported/too_long` trước bước phân tích địa chỉ IP. CLI tiếp tục xử lý các dòng sau trong lô.
+- CLI đọc và ghi UTF-8 qua pipe kể cả khi bảng mã mặc định của hệ thống khác UTF-8.
 - **Thương hiệu tên ngắn được bảo vệ khỏi combosquat.** `zalo-login.com`, `momo-wallet.com` từng ra SAFE vì từ khóa dưới 5 ký tự bị bỏ qua. Nay từ khóa ngắn là cả một token (tách bằng dấu chấm/gạch) đứng cùng một từ mồi (`login`, `verify`, `wallet`...) ra `brand_in_host`. `momo-sushi.com`, `zalora.com` vẫn SAFE. Calibration fit lại. Cổng web thật: 0 domain CrUX mới bị gắn cờ, không mất tấn công; thêm 4 ca adversarial và 21 tấn công tổng hợp bị bắt.
 - **Lookalike thị giác ở subdomain không còn bị bỏ qua.** `paypai.example.org`, `clropbox.example.org` từng ra SAFE vì engine visual chỉ đọc nhãn của domain đăng ký. Nay đọc cả nhãn subdomain (chỉ với từ khóa từ 5 ký tự, chỉ trên domain không chính thức). Cổng web thật: 0 domain CrUX mới bị gắn cờ, không mất tấn công; thêm 5 host phishing thật bị bắt ở profile default (13 ở browser).
 ### Thay đổi

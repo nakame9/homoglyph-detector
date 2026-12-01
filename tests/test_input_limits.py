@@ -1,11 +1,14 @@
 import io
 import json
+import os
+import subprocess
 import sys
+from urllib.parse import unquote
 
 import pytest
 
 from homoglyph_detector import analyze
-from homoglyph_detector import cli
+from homoglyph_detector import cli, context
 from homoglyph_detector.analyzer import ENGINES
 from homoglyph_detector.cli import main
 from homoglyph_detector.context import MAX_INPUT_LENGTH, MAX_RAW_LENGTH
@@ -47,6 +50,22 @@ def test_an_oversized_input_never_reaches_an_engine(raw, monkeypatch):
 @pytest.mark.parametrize("raw", ["x" * MAX_INPUT_LENGTH, "https://example.org/" + "a" * (MAX_RAW_LENGTH - 20)])
 def test_inputs_at_the_limits_are_scored(raw):
     assert analyze(raw).parse_status == "ok"
+
+
+def test_cli_bounds_the_decoded_host_before_parsing_it(monkeypatch, capsys):
+    parse_host = context._parse_host
+
+    def require_bounded_host(raw_host):
+        assert len(unquote(raw_host)) <= MAX_INPUT_LENGTH
+        return parse_host(raw_host)
+
+    monkeypatch.setattr(context, "_parse_host", require_bounded_host)
+    oversized = "https://" + "a" * (MAX_INPUT_LENGTH + 1) + ".example/"
+    assert main(["--json", oversized, "https://example.org/"]) == 1
+    oversized_report, next_report = json.loads(capsys.readouterr().out)
+    assert (oversized_report["parse_status"], oversized_report["parse_reason"]) == ("unsupported", "too_long")
+    assert oversized_report["input"] == ""
+    assert next_report["verdict"] == "SAFE"
 
 
 def test_cli_drains_an_oversized_line_and_keeps_following_lines(tmp_path, monkeypatch, capsys):
@@ -122,6 +141,17 @@ def test_cli_refuses_a_file_that_is_not_utf8(tmp_path, capsys):
     assert main(["--json", "-f", str(path)]) == cli.DATA_ERROR
     captured = capsys.readouterr()
     assert captured.out == "" and "data error" in captured.err and "Traceback" not in captured.err
+
+
+def test_cli_pipes_use_utf8_even_with_a_legacy_code_page():
+    host = "caf\u00e9.example"
+    result = subprocess.run(
+        [sys.executable, "-m", "homoglyph_detector", "-f", "-"],
+        input=(host + "\n").encode("utf-8"), capture_output=True,
+        env=dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0"),
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.decode("utf-8").splitlines()[0].split() == ["\u2705", "SAFE", host, "[domain]"]
 
 
 @pytest.mark.parametrize("text,keyword", [

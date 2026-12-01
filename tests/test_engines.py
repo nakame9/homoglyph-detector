@@ -67,6 +67,16 @@ def test_calibrated_quality_does_not_regress():
     assert metrics["ece"] <= 0.1
 
 
+def test_real_world_cache_uses_the_active_brand_databases(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "benchmark"))
+    from real_world import engine_digest
+
+    monkeypatch.delenv("HOMOGLYPH_BRANDS", raising=False)
+    bundled_key = engine_digest()
+    monkeypatch.setenv("HOMOGLYPH_BRANDS", str(ROOT / "examples" / "org_brands.json"))
+    assert engine_digest() != bundled_key
+
+
 # --- A2: the userinfo of a URL ---------------------------------------------------------
 
 def _userinfo_findings(url: str) -> list:

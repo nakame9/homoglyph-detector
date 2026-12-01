@@ -26,6 +26,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import os
 import random
 import re
 import subprocess
@@ -33,6 +34,7 @@ import sys
 import urllib.request
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
+from importlib.metadata import version
 from multiprocessing import Pool
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -43,7 +45,7 @@ sys.path.insert(0, str(ROOT / "benchmark"))
 from calibrate import fit, reliability, roc_auc, sigmoid  # noqa: E402
 
 from homoglyph_detector.analyzer import run_engines  # noqa: E402
-from homoglyph_detector.brands import load_brands  # noqa: E402
+from homoglyph_detector.brands import load, load_brands, resolve  # noqa: E402
 from homoglyph_detector.engines import ENGINES  # noqa: E402
 from homoglyph_detector.scoring import at_base_rate, calibration, has_independent_evidence, profile  # noqa: E402
 
@@ -129,10 +131,13 @@ def _score(host: str) -> tuple[list[float], bool]:
 
 
 def engine_digest() -> str:
-    """Scores depend on the engines and their data: a cache is only valid for one version of both."""
+    """Fingerprint engine code, data, brand databases and runtime versions."""
     package = ROOT / "src" / "homoglyph_detector"
     files = sorted(package.rglob("*.py")) + [package / "data" / "MANIFEST.json"]
-    return hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()[:16]
+    inputs = [sys.version, version("idna"), version("publicsuffixlist")]
+    inputs.extend(db.sha256 for db in load(resolve())[1])
+    source_bytes = b"".join(path.read_bytes() for path in files)
+    return hashlib.sha256(("\n".join(inputs) + "\n").encode("utf-8") + source_bytes).hexdigest()[:16]
 
 
 def score_all(hosts: list[str]) -> dict[str, list[float]]:
@@ -285,6 +290,7 @@ def reliability_figure(curves: dict[str, tuple[list[int], list[float]]]) -> None
 # --- main -------------------------------------------------------------------------
 
 def main() -> int:
+    os.environ.pop("HOMOGLYPH_BRANDS", None)   # use the bundled brands, as calibration does
     CACHE.mkdir(exist_ok=True)
     rng = random.Random(SEED)
     keywords = [k for b in load_brands() for k in b["keywords"]]

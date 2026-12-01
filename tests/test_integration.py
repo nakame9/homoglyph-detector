@@ -59,6 +59,20 @@ def test_destination_and_presence_flags_follow_the_analyzed_url(raw, destination
     assert "_SECRET" not in json.dumps(record)
 
 
+@pytest.mark.parametrize("raw,host", [
+    ("file://LOCALHOST/C:/docs/example.txt", None),
+    ("file://C:/docs/example.txt", None),
+    ("file://D|/docs/example.txt", None),
+    ("file://files.example.org/share/docs.txt", "files.example.org"),
+    ("file://localhost./C:/docs/example.txt", "localhost."),
+])
+def test_file_url_destination_follows_the_file_host_rules(raw, host):
+    record = analyze(raw).to_integration_dict()
+    assert (record["scheme"], record["parse_status"], record["host"]) == ("file", "ok", host)
+    assert record["input"] == (f"file://{host}" if host else None)
+    assert record["port"] is None and record["has_userinfo"] is False
+
+
 def test_long_urls_keep_their_verdicts_and_batch_limits(capsys):
     benign = "https://www.paypal.com/?returnUri=" + "QUERY_SECRET" * 100
     attack = "https://payp\u0430l.com/" + "PATH_SECRET" * 180
@@ -90,4 +104,4 @@ def test_full_json_remains_available_and_output_flags_are_exclusive(capsys):
     assert report["input"] == raw and "schema_version" not in report
     with pytest.raises(SystemExit) as error:
         main(["--json", "--integration-json", raw])
-    assert error.value.code == 2
+    assert error.value.code == 3 and capsys.readouterr().out == ""
