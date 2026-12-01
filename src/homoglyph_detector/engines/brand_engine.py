@@ -44,7 +44,9 @@ def _brands_host(host: str, brands: list[dict], result: EngineResult) -> None:
                        brand=name, official=hit, confusable_type=kind, basis=resemblance_basis(label))
             continue
         # keywords plus the names of the official domains ('office' from office.com)
-        for kw in dict.fromkeys([*brand["keywords"], *_domain_names(brand)]):
+        token_only = brand.get("whole_token_only", False)
+        keywords = brand["keywords"] if token_only else [*brand["keywords"], *_domain_names(brand)]
+        for kw in dict.fromkeys(keywords):
             kw_skel = domain_skeleton(kw)
             if label_skel == kw_skel and label != kw:
                 kind = confusable_type(label, kw)
@@ -53,7 +55,7 @@ def _brands_host(host: str, brands: list[dict], result: EngineResult) -> None:
                 break
             # raw and skeleton forms: the skeleton alone turns 'amazon' into 'arnazon' and hides 'aazon'
             pairs = ((label, kw), (label_skel, kw_skel))
-            if len(kw) >= MIN_FUZZY_LEN and min(
+            if not token_only and len(kw) >= MIN_FUZZY_LEN and min(
                 (edit_distance(a, b) for a, b in pairs if abs(len(a) - len(b)) <= 1), default=2,
             ) == 1:
                 # '5hopee' is one edit from 'shopee' only because 5 looks like s: that typo is visual evidence

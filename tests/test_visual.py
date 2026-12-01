@@ -1,8 +1,16 @@
 import pytest
 
 from homoglyph_detector import analyze
+from homoglyph_detector.context import prepare
+from homoglyph_detector.engines.visual_engine import visual_engine
 from homoglyph_detector.unicode_data import skeleton
 from homoglyph_detector.visual import DOMAIN_CHARS, MAX_VISUAL_DISTANCE, NEAR, _costs, visual_similarity
+
+
+def test_numeric_lookalikes_are_visual_evidence_for_a_whole_label():
+    brand = {"name": "Test word", "domains": ["crater.example"], "keywords": ["crater"]}
+    result = visual_engine(prepare("cr473r.example"), [brand])
+    assert result.score == 0.75 and any(f.kind == "brand_visual" for f in result.findings)
 
 
 @pytest.mark.parametrize("a, b, edits", [

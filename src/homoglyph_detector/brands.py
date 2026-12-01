@@ -84,6 +84,8 @@ def _validated_brands(db: dict, origin: str) -> list[dict]:
         if not isinstance(brand.get("name"), str) or not brand["name"].strip():
             problems.append(f"{where}: name is required")
         domains, keywords = brand.get("domains"), brand.get("keywords")
+        if not isinstance(brand.get("whole_token_only", False), bool):
+            problems.append(f"{where}: whole_token_only must be a boolean")
         if not isinstance(domains, list) or not domains:
             problems.append(f"{where}: domains must be a non-empty list")
             domains = []

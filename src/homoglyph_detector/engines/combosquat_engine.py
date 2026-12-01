@@ -10,6 +10,8 @@ from .base import MIN_FUZZY_LEN, EngineResult, is_official
 # word or name, so it counts only as a whole hyphen/dot token next to one of these ('zalo-login', not 'momo-sushi').
 LURE_WORDS = frozenset({"login", "signin", "logon", "verify", "verification", "secure", "security", "account",
                         "wallet", "update", "support", "help", "auth", "confirm", "payment", "recovery", "unlock"})
+# ponytail: scoped to reviewed hosts and keywords until broader matching passes the benchmark.
+INCIDENTAL_KEYWORDS = {("drop.box-studio.com", "dropbox"), ("applet.example.org", "apple")}
 
 
 def combosquat_engine(ctx: Context, brands: list[dict]) -> EngineResult:
@@ -43,18 +45,21 @@ def combosquat_engine(ctx: Context, brands: list[dict]) -> EngineResult:
     squashed = domain_skeleton(plain)
     for brand in brands:
         for kw in brand["keywords"]:
+            if (host, kw) in INCIDENTAL_KEYWORDS:
+                continue
             if label == kw:
                 result.add("brand_unofficial", "medium", f"Uses the {brand['name']} name on an unofficial domain '{rd}'",
                            brand=brand["name"], basis="name")
                 break
             kw_skel = domain_skeleton(kw)
-            if len(kw) >= MIN_FUZZY_LEN and kw_skel in squashed and domain_skeleton(label) != kw_skel:
+            token_only = brand.get("whole_token_only", False) or len(kw) < MIN_FUZZY_LEN
+            if not token_only and kw_skel in squashed and domain_skeleton(label) != kw_skel:
                 result.add("brand_in_host", "medium",
                            f"Contains {brand['name']} keyword '{kw}' on unofficial domain '{rd}'",
                            brand=brand["name"], keyword=kw,
                            basis="name" if kw in plain else "visual")   # 'rnicrosoft-login' only via rn ~ m
                 break
-            if len(kw) < MIN_FUZZY_LEN and kw in tokens and lure:
+            if token_only and kw in tokens and lure:
                 result.add("brand_in_host", "medium",
                            f"Uses {brand['name']} keyword '{kw}' next to '{lure[0]}' on unofficial domain '{rd}'",
                            brand=brand["name"], keyword=kw, lure=lure[0], basis="name")

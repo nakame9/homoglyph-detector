@@ -1,18 +1,18 @@
 # Kết quả benchmark
 
-Sinh tự động bởi `benchmark/calibrate.py` ngày 2026-11-30. Bộ dữ liệu: `benchmark/dataset.jsonl` (17063 dòng, 6998 tấn công), tạo bởi `benchmark/build_dataset.py`.
+Sinh tự động bởi `benchmark/calibrate.py` ngày 2026-12-01. Bộ dữ liệu: `benchmark/dataset.jsonl` (17063 dòng, 6998 tấn công), tạo bởi `benchmark/build_dataset.py`.
 Train 11715 / test 5348 dòng, tách theo domain gốc. **Mọi con số đều đo trên tập test.**
 
 ## Mô hình hợp nhất (fusion)
 
 | engine | trọng số |
 |---|---|
-| unicode | 16.9434 |
+| unicode | 16.9435 |
 | idna | 0.0 |
-| brand | 11.5713 |
-| combosquat | 7.321 |
-| visual | 8.1149 |
-| *bias* | -1.8051 |
+| brand | 11.5616 |
+| combosquat | 7.3211 |
+| visual | 8.115 |
+| *bias* | -1.8052 |
 
 ## Mô hình đã hiệu chỉnh so với luật mức độ nghiêm trọng
 
@@ -21,7 +21,7 @@ Train 11715 / test 5348 dòng, tách theo domain gốc. **Mọi con số đều 
 | đã hiệu chỉnh, p >= 0.5 (SUSPICIOUS trở lên) | 0.9761 | 0.9025 | 0.9379 | 0.0156 |
 | đã hiệu chỉnh, p >= 0.9 (MALICIOUS) | 0.994 | 0.6002 | 0.7485 | 0.0026 |
 | luật mức độ, không hiệu chỉnh: SUSPICIOUS trở lên | 0.9738 | 0.8051 | 0.8814 | 0.0153 |
-| luật mức độ, không hiệu chỉnh: MALICIOUS | 1.0 | 0.0754 | 0.1402 | 0.0 |
+| luật mức độ, không hiệu chỉnh: MALICIOUS | 1.0 | 0.0776 | 0.1441 | 0.0 |
 
 ROC-AUC **0.9477**, Brier score 0.0534, sai số hiệu chỉnh kỳ vọng (ECE) 0.0635.
 
@@ -33,7 +33,7 @@ ROC-AUC **0.9477**, Brier score 0.0534, sai số hiệu chỉnh kỳ vọng (ECE
 |---|---|---|---|
 | default | 67,92% / 60,02% | 0,26% / 0,26% | 175 |
 | banking | 90,34% / 72,70% | 1,56% / 1,53% | 391 |
-| browser | 19,72% / 15,07% | 0,06% / 0,06% | 103 |
+| browser | 19,95% / 15,30% | 0,06% / 0,06% | 103 |
 
 Các tấn công bị hạ (profile default) vẫn được gắn cờ SUSPICIOUS; theo loại: brand/homoglyph 168, brand/replacement 6, curated/combosquat 1.
 
@@ -45,7 +45,7 @@ Ngưỡng chọn trên tập train theo mục tiêu tỷ lệ báo nhầm, đo l
 |---|---|---|---|---|---|---|
 | default | 0.5000 | 0.9025 | 156.0 | 0.9000 | 0.6002 | 26.0 |
 | banking | 0.2979 | 0.9034 | 156.0 | 0.2979 | 0.727 | 153.0 |
-| browser | 0.8848 | 0.6792 | 26.0 | 0.9817 | 0.1507 | 6.0 |
+| browser | 0.8848 | 0.6792 | 26.0 | 0.9816 | 0.153 | 6.0 |
 
 ## Các điểm vận hành
 
@@ -53,7 +53,7 @@ Muốn tự đặt ngân sách báo nhầm: chọn một dòng (`--max-fpr`). C�
 
 | mục tiêu FPR tối đa (train) | ngưỡng | recall (test) | FPR (test) | báo nhầm / 10k (test) |
 |---|---|---|---|---|
-| 0.0005 | 0.9817 | 0.1972 | 0.0006 | 6.0 |
+| 0.0005 | 0.9816 | 0.1995 | 0.0006 | 6.0 |
 | 0.002 | 0.8848 | 0.6792 | 0.0026 | 26.0 |
 | 0.02 | 0.2979 | 0.9034 | 0.0156 | 156.0 |
 
@@ -88,7 +88,7 @@ Muốn tự đặt ngân sách báo nhầm: chọn một dòng (`--max-fpr`). C�
 
 | p50 | p95 | p99 | lớn nhất | trung bình | thông lượng | lần gọi đầu (nạp dữ liệu) |
 |---|---|---|---|---|---|---|
-| 0.71 ms | 1.33 ms | 1.84 ms | 13.82 ms | 0.77 ms | 1300 domain/giây | 70 ms |
+| 0.70 ms | 1.55 ms | 2.03 ms | 6.24 ms | 0.82 ms | 1213 domain/giây | 69 ms |
 
 ## Độ tin cậy của xác suất (reliability)
 

@@ -77,7 +77,21 @@ def test_real_world_cache_uses_the_active_brand_databases(monkeypatch):
     assert engine_digest() != bundled_key
 
 
+@pytest.mark.parametrize("host", ["drop.box-studio.com", "applet.example.org"])
+def test_benign_host_is_not_flagged_for_incidental_brand_text(host):
+    report = analyze(host, policy="default")
+    assert report.verdict == "SAFE"
+    assert all(finding.kind != "brand_in_host" for finding in report.findings)
+
+
 # --- A2: the userinfo of a URL ---------------------------------------------------------
+
+def test_telegram_keyword_matching_preserves_reviewed_benign_domains():
+    hosts = ["telegram.org", "avis-deces.letelegramme.fr", "canalitelegramporno.it",
+             "putariatelegram.com", "telegraf.com.ua", "telegramvpn.org"]
+    official, *benign = [analyze(host, policy="default") for host in hosts]
+    assert any(finding.kind == "allowlisted" for finding in official.findings)
+    assert all(report.verdict == "SAFE" for report in benign)
 
 def _userinfo_findings(url: str) -> list:
     return [f for f in run_engines(url)[1]["combosquat"].findings if f.kind == "brand_in_userinfo"]

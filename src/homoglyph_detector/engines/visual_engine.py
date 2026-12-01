@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 from ..context import Context, registrable
+from ..unicode_data import domain_skeleton
 from ..visual import MAX_VISUAL_DISTANCE, can_score_visually, visual_similarity
 from .base import MIN_FUZZY_LEN, EngineResult, is_official
+
+_DIGIT_LETTERS = str.maketrans("03457", "oeast")
 
 
 def visual_engine(ctx: Context, brands: list[dict]) -> EngineResult:
@@ -26,8 +29,17 @@ def visual_engine(ctx: Context, brands: list[dict]) -> EngineResult:
     scored = [(p, False) for p in dict.fromkeys(parts) if p]
     scored += [(p, True) for p in dict.fromkeys(sub_parts) if p and p not in parts]
     for part, in_subdomain in scored:
+        # ponytail: compare full tokens on the registrable label; widen only after checking false alerts.
+        digit_skeleton = (domain_skeleton(part.translate(_DIGIT_LETTERS))
+                          if not in_subdomain and any(ch in part for ch in "347") else None)
         for brand in brands:
+            if brand.get("whole_token_only", False):
+                continue
             for kw in brand["keywords"]:
+                if digit_skeleton is not None and len(kw) >= MIN_FUZZY_LEN and digit_skeleton == domain_skeleton(kw):
+                    best = max(best, 0.75)
+                    result.add("brand_visual", "high", f"'{part}' resembles {brand['name']} keyword '{kw}' after digit substitutions",
+                               brand=brand["name"], keyword=kw, visual_similarity=0.75, edits=[])
                 if in_subdomain and len(kw) < MIN_FUZZY_LEN:   # short keywords: too many ordinary words
                     continue
                 if not can_score_visually(part, kw):
