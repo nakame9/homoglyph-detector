@@ -2,6 +2,21 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [Chưa phát hành]
+### Thêm
+- Brand DB 1.3.0 thêm [Telegram](https://telegram.org/) với đối sánh theo token. Trên 302 host phishing Telegram đã cố định, profile default và banking gắn cờ thêm 9 host.
+- `--eml` đọc địa chỉ và liên kết từ email cục bộ. `--html` xuất báo cáo lô đã lược dữ liệu riêng tư.
+- `evaluate-baseline` chấm dữ liệu gán nhãn offline và kiểm tra khóa ứng viên trước khi chấm holdout.
+- Ký manifest bằng Ed25519 và xác minh bằng khóa công khai tin cậy với extra `signing`.
+- CI kiểm tra wheel và sdist trên Linux, thêm CPython 3.14 và 3.15.
+
+### Thay đổi
+- Báo cáo web thật đo lại Brand DB 1.2.0 trên các nguồn đã ghim và bộ mẫu adversarial cố định.
+
+### Sửa
+- Bổ sung bằng chứng thị giác từ chữ số trong token tên miền. Số ca được gắn cờ trong nhóm mục tiêu tăng từ 9/19 lên 15/19 trên cả ba profile.
+- Sửa báo nhầm trên hai host hợp lệ đã rà soát. Trong lần so sánh với v0.15.0, không phát sinh báo nhầm trên 41.620 host CrUX và không mất phát hiện ở cả hai ngưỡng trên các tập OpenPhish, tổng hợp và adversarial.
+
 ## [0.15.0] - 2026-12-01
 ### Thêm
 - **Brand DB 1.2.0: thêm USPS, Ledger, Coinbase, MetaMask.** Nguồn domain chính thức: `usps.com` và `coinbase.com` (ô Website trong infobox Wikipedia tiếng Anh), `ledger.com` (ô "Site web" trong Wikipedia tiếng Pháp), `metamask.com` và `metamask.io` (`metamask.io` chuyển hướng 301 sang `metamask.com`; `portfolio.metamask.io`, `developer.metamask.io` vẫn được chính trang dùng). Cổng web thật: thêm 702 host phishing OpenPhish bị bắt ở profile default, không mất tấn công; 1 domain CrUX mới bị gắn cờ (`www.conibase.com.br`). Benchmark tổng hợp và calibration tạo lại. Sau khi fit lại, 5 ca lừa bằng userinfo (`https://paypal.com@evil.com/`) lên MALICIOUS ở profile `browser`.

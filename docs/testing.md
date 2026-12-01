@@ -10,7 +10,7 @@ Mục tiêu kỹ thuật: **recall cao trên tập tấn công giả mạo đã 
 | Property-based testing (Hypothesis) | `tests/test_properties.py` | điều phải đúng với **mọi** đầu vào (xem bên dưới) |
 | Fuzzing Unicode | `tests/test_properties.py` | chuỗi Unicode bất kỳ, domain ghép từ nhiều hệ chữ, URL ghép ngẫu nhiên, punycode hỏng |
 | Differential testing IDNA | `tests/test_idna_differential.py` | IDNA2003 (codec có sẵn của Python, dùng trong `socket` / `urllib`) so với IDNA2008 + UTS #46 (thư viện `idna`, như trình duyệt) |
-| Golden test corpus | `tests/golden/corpus.jsonl`, `tests/test_golden.py` | 142 ca gán nhãn thủ công, đủ 10 nhóm bắt buộc |
+| Golden test corpus | `tests/golden/corpus.jsonl`, `tests/test_golden.py` | 153 ca gán nhãn thủ công, đủ 10 nhóm bắt buộc |
 | Regression testing | `tests/golden/snapshot.jsonl` | kết luận và bằng chứng của từng ca golden dưới mọi profile; đổi gì cũng phải review |
 | Benchmark | `benchmark/` | precision, recall, FPR, FNR, độ trễ trên 15.805 domain (xem [benchmark](benchmark.md)) |
 | Đánh giá thực tế | `benchmark/real_world.py` | phishing thật (OpenPhish), web thật (CrUX), temporal validation, adversarial, calibration (xem [benchmark](benchmark.md#đánh-giá-thực-tế)) |
@@ -68,7 +68,7 @@ Engine `idna` báo `idna_differential` cho mọi trường hợp như vậy. Tes
 | `multi_level_suffix` | `vietcombank.com.vn`, `vietcornbank.com.vn`, `vietcombank.com.vn.evil.com` | |
 | `url_edge` | `https://evil.com\@paypal.com/`, `https://paypal.com%2eevil.com/`, `paypal.com:443` | host đúng như trình duyệt |
 
-Lỗi đã biết chạy dưới dạng `xfail` nghiêm ngặt: khi ai đó sửa được, test báo để xóa `known_issue`. Hiện có 3: `amazon.co.jp` (brand database thiếu domain quốc gia của Amazon) và hai URL lừa bằng phần userinfo (`https://paypal.com@evil.com/`: host thật `evil.com` không phải domain giả, nên công cụ chưa bắt).
+Một ca có `known_issue` được kiểm tra bằng `xfail` và một test riêng báo khi lỗi đã được sửa. Corpus hiện có 153 ca, với danh sách `known_issue` rỗng.
 
 ## Kết quả đo
 

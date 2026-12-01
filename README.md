@@ -47,6 +47,7 @@ homoglyph-detector "5hopee Official"                 # tên hiển thị
 homoglyph-detector -f domains.txt                    # mỗi dòng một đầu vào ('-' = stdin)
 homoglyph-detector g00gle.com --json                 # báo cáo JSON đầy đủ
 homoglyph-detector --integration-json -f domains.txt # JSON đã lược dữ liệu nhạy cảm, schema v1
+homoglyph-detector --eml message.eml --html > report.html
 homoglyph-detector x.com --profile banking           # hoặc --max-fpr 0.01,0.001; xem --profiles
 homoglyph-detector x.com --base-rate 0.001           # thêm xác suất theo tỷ lệ tấn công của bạn
 homoglyph-detector x.vn --brands "org.json#sha256=<mã>"   # thêm brand database của tổ chức
@@ -77,12 +78,10 @@ report.to_integration_dict()    # bản lược cho tích hợp; report.to_dict(
 
 | Đo trên | Kết quả chính | Báo cáo |
 |---|---|---|
-| 271.231 host phishing thật (OpenPhish) và 41.620 domain hợp lệ (CrUX) | báo nhầm tối đa 0,3% ở mọi khu vực (profile `default`); phát hiện 99,6% phishing nhắc thương hiệu được bảo vệ | [benchmark/REAL_WORLD.md](benchmark/REAL_WORLD.md) |
-| benchmark tổng hợp (dnstwist + OpenDNS), tập test | F1 92,5%, báo nhầm 1,6% ở p ≥ 0,5 | [benchmark/RESULTS.md](benchmark/RESULTS.md) |
+| OpenPhish và 41.620 domain hợp lệ từ CrUX, Brand DB 1.2.0 | profile `default` gắn cờ 84,3% host trong nhóm có từ khóa thương hiệu và 5,8% trong mẫu phishing ngẫu nhiên | [benchmark/REAL_WORLD.md](benchmark/REAL_WORLD.md) |
+| benchmark tổng hợp (dnstwist + OpenDNS), tập test | F1 93,8% và báo nhầm 1,6% ở p ≥ 0,5 | [benchmark/RESULTS.md](benchmark/RESULTS.md) |
 
-Đọc đúng các con số này:
-- **Con số 99,6% gần như tự đúng.** "Trong phạm vi" được định nghĩa bằng việc có nhắc tên thương hiệu, và phần lớn số đó là ghép tên thương hiệu, không phải ký tự trông giống.
-- **Chỉ 3,4% phishing thật nhắc tới thương hiệu được bảo vệ**, nên tỷ lệ phát hiện trên toàn bộ phishing là 3,4%.
+Quy tắc chọn nhóm thương hiệu dựa vào từ khóa trong host, gần với tín hiệu mà engine combosquat sử dụng. Tỷ lệ gắn cờ trên mẫu ngẫu nhiên thể hiện phạm vi phát hiện chung của công cụ tốt hơn.
 
 Các file báo cáo do script sinh ra; cách đọc số liệu: [docs/benchmark.md](docs/benchmark.md).
 
@@ -95,15 +94,14 @@ Các file báo cáo do script sinh ra; cách đọc số liệu: [docs/benchmark
 | [docs/brand-database.md](docs/brand-database.md) | định dạng brand database, các lớp, toàn vẹn, version |
 | [docs/risk-scoring.md](docs/risk-scoring.md) | profile rủi ro, ngân sách báo nhầm, điểm vận hành |
 | [docs/integration.md](docs/integration.md) | schema tích hợp v1, trạng thái parse |
+| [English quickstart](docs/quickstart-en.md) | CLI, Python API, JSON tích hợp và kiểm tra chữ ký |
 | [docs/benchmark.md](docs/benchmark.md), [docs/testing.md](docs/testing.md) | cách đo, kỹ thuật kiểm thử, giới hạn |
 | [docs/bao-tri.md](docs/bao-tri.md) | **bảo trì**: thêm thương hiệu, sửa báo nhầm, thêm engine, cập nhật dữ liệu, phát hành, tra cứu lỗi |
 | [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md) | lịch sử phiên bản, quy trình đóng góp |
 
 ## Lộ trình
 
-- Mở rộng brand database theo thương hiệu bị giả mạo nhiều nhất ngoài thực tế (Telegram: cần cách khớp từ khóa không gắn cờ `letelegramme.fr`, `telegraf.com.ua`).
-- Thay chữ bằng số chưa có trong bảng (`3`→e, `4`→a, `7`→t): mới bắt được 47% ở kiểm thử adversarial.
-- Chế độ `.eml`, ký số brand database (Ed25519), báo cáo HTML cho chạy hàng loạt.
+- Hoàn thiện baseline có nhãn độc lập và chấm holdout theo thời gian.
 
 Mọi thay đổi về phát hiện phải qua cổng chất lượng: không làm thêm quá 5 domain hợp lệ bị gắn cờ trên web thật, không mất tấn công đã bắt được, và tăng recall trên nhóm mục tiêu.
 

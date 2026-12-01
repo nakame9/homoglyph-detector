@@ -14,6 +14,7 @@ keywords = ["homoglyph", "homograph", "idn", "phishing", "unicode", "uts39", "id
 
 [project.optional-dependencies]
 dev = ["pytest>=7", "hypothesis>=6.100"]
+signing = ["cryptography>=42"]
 bench = ["dnstwist>=20250130", "matplotlib>=3.5"]   # rebuild benchmark/dataset.jsonl, real-world report
 
 [project.scripts]

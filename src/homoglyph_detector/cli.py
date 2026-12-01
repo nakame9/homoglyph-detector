@@ -8,6 +8,7 @@ import os
 import sys
 import unicodedata
 from collections.abc import Iterator
+from html import escape
 from io import TextIOWrapper
 from itertools import islice
 from typing import NoReturn, TextIO
@@ -16,7 +17,8 @@ from . import __version__
 from .analyzer import Report, analyze
 from .brands import BrandDBError, load, resolve
 from .context import MAX_RAW_LENGTH
-from .integrity import DataIntegrityError, verify_all
+from .eml import EmailInputError, read_eml
+from .integrity import DataIntegrityError, verify_all, verify_manifest_signature
 from .scoring import calibration, custom_profile, profile
 from .unicode_data import data_versions, is_default_ignorable
 
@@ -86,6 +88,29 @@ def render(report: Report) -> str:
     return "\n".join(lines)
 
 
+def render_html(reports: list[Report]) -> str:
+    rows = []
+    for report in reports:
+        record = report.to_integration_dict()
+        fields = (record["input"] or "—", record["input_type"], record["verdict"], str(record["risk_score"]),
+                  record["parse_reason"] or record["parse_status"],
+                  ", ".join(finding["kind"] for finding in record["findings"]) or "—")
+        cells = "".join(f"<td>{escape(visible(value))}</td>" for value in fields)
+        rows.append(f"<tr>{cells}</tr>")
+    columns = ("Destination", "Input type", "Verdict", "Risk", "Parse status", "Findings")
+    headers = "".join(f'<th scope="col">{title}</th>' for title in columns)
+    return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            '<title>Homoglyph Detector report</title>\n'
+            '<style>body{font:1rem system-ui;margin:2rem;color:#172534} main{max-width:90rem;margin:auto}'
+            'div{overflow:auto} table{width:100%;border-collapse:collapse} '
+            'th,td{text-align:left;padding:.65rem;border-bottom:1px solid #bcc9d4} th{background:#e7eef5}'
+            'td{overflow-wrap:anywhere;vertical-align:top}</style>\n</head>\n<body><main>\n'
+            '<h1>Homoglyph Detector report</h1>\n<div><table>\n'
+            f"<thead><tr>{headers}</tr></thead>\n<tbody>\n" + "\n".join(rows)
+            + "\n</tbody>\n</table></div></main></body></html>")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = _ArgumentParser(
         prog="homoglyph-detector",
@@ -94,10 +119,13 @@ def main(argv: list[str] | None = None) -> int:
                "3 invalid arguments, invalid data or batch limit exceeded (no verdict given).",
     )
     parser.add_argument("inputs", nargs="*", help="domains, emails, URLs or names")
-    parser.add_argument("-f", "--file", help="read one input per line ('-' for stdin)")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("-f", "--file", help="read one input per line ('-' for stdin)")
+    source.add_argument("--eml", metavar="FILE", help="read addresses and links from a local .eml file")
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true", help="print the complete JSON report instead of text")
     output.add_argument("--integration-json", action="store_true", help="print redacted integration JSON (schema v1)")
+    output.add_argument("--html", action="store_true", help="print a redacted HTML batch report")
     parser.add_argument("--brands", action="append", default=[], metavar="FILE[#sha256=HEX]",
                         help="extra brand database, merged over the bundled one; repeatable. "
                              "'#sha256=HEX' pins it to its digest")
@@ -113,6 +141,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--profiles", action="store_true", help="list the risk profiles with their measured rates")
     parser.add_argument("--verify", action="store_true",
                         help="verify the integrity of all bundled data and brand databases, then exit")
+    parser.add_argument("--manifest-public-key", metavar="PEM", help="trusted Ed25519 public key")
+    parser.add_argument("--manifest-signature", metavar="FILE", help="detached Ed25519 signature of the manifest")
     parser.add_argument("--version", action="store_true", help="show versions of the tool and its data")
     args = parser.parse_args(argv)
     try:
@@ -126,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
             pass
         return CLOSED_PIPE
     # UnicodeDecodeError: an input file or stdin that is not UTF-8; the whole batch is refused, no rows printed
-    except (DataIntegrityError, BrandDBError, BatchLimitError, OSError, UnicodeDecodeError) as error:
+    except (DataIntegrityError, BrandDBError, BatchLimitError, EmailInputError, OSError, UnicodeDecodeError) as error:
         print(f"homoglyph-detector: data error: {visible(str(error))}", file=sys.stderr)
         return DATA_ERROR
 
@@ -179,6 +209,10 @@ def _file_inputs(stream: TextIO, remaining_characters: int) -> Iterator[str]:
 
 
 def _run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
+    if (args.manifest_public_key is None) != (args.manifest_signature is None):
+        parser.error("give both --manifest-public-key and --manifest-signature")
+    if args.manifest_public_key is not None:
+        verify_manifest_signature(args.manifest_public_key, args.manifest_signature)
     brand_files = tuple(args.brands)
     if args.profiles:
         return _list_profiles()
@@ -214,8 +248,20 @@ def _run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
             inputs.extend(islice(_file_inputs(stream, remaining), MAX_BATCH_INPUTS - len(inputs) + 1))
         if len(inputs) > MAX_BATCH_INPUTS:
             raise BatchLimitError(f"batch exceeds {MAX_BATCH_INPUTS} inputs; split the batch")
+    if args.eml:
+        seen = set(inputs)
+        for item in read_eml(args.eml):
+            if item in seen:
+                continue
+            if len(inputs) >= MAX_BATCH_INPUTS:
+                raise BatchLimitError(f"batch exceeds {MAX_BATCH_INPUTS} inputs; split the batch")
+            remaining -= len(item)
+            if remaining < 0:
+                raise BatchLimitError(f"batch exceeds {MAX_BATCH_CHARACTERS} Unicode characters; split the batch")
+            seen.add(item)
+            inputs.append(item)
     if not inputs:
-        parser.error("give at least one input or --file")
+        parser.error("give at least one input, --file or --eml with addresses or links")
 
     for db in load(resolve(brand_files))[1]:
         if db.verification == "unpinned":
@@ -228,6 +274,8 @@ def _run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         print(json_text([r.to_integration_dict() for r in reports]))
     elif args.json:
         print(json_text([r.to_dict() for r in reports]))
+    elif args.html:
+        print(render_html(reports))
     else:
         print("\n\n".join(render(r) for r in reports))
     return max(EXIT[r.verdict] for r in reports)

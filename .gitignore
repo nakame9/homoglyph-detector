@@ -6,3 +6,4 @@ build/
 dist/
 .hypothesis/
 benchmark/.cache/
+private/

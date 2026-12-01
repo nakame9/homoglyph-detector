@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from functools import cache
 from importlib.resources import files
+from pathlib import Path
 
 DATA = files("homoglyph_detector") / "data"
 MANIFEST = "MANIFEST.json"
@@ -26,7 +28,41 @@ def sha256(data: bytes) -> str:
 
 @cache
 def manifest() -> dict:
-    return json.loads((DATA / MANIFEST).read_text("utf-8"))
+    try:
+        document = json.loads((DATA / MANIFEST).read_bytes())
+    except (ValueError, RecursionError) as error:
+        raise DataIntegrityError("invalid data/MANIFEST.json") from error
+    entries = document.get("files") if isinstance(document, dict) else None
+    if not entries or not isinstance(entries, dict) or document.get("schema") != 1:
+        raise DataIntegrityError("invalid data/MANIFEST.json schema")
+    for name, entry in entries.items():
+        if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", name) or not isinstance(entry, dict) \
+                or not re.fullmatch(r"[0-9a-f]{64}", str(entry.get("sha256"))):
+            raise DataIntegrityError("invalid data/MANIFEST.json file entry")
+    return document
+
+
+def verify_manifest_signature(public_key: str, signature: str) -> None:
+    """Authenticate the exact manifest bytes using an independently trusted PEM public key."""
+    try:
+        from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        from cryptography.hazmat.primitives.serialization import load_pem_public_key
+    except ImportError as error:
+        raise DataIntegrityError("install homoglyph-detector[signing] to verify an Ed25519 signature") from error
+
+    raw = (DATA / MANIFEST).read_bytes()
+    try:
+        key = load_pem_public_key(Path(public_key).read_bytes())
+        if not isinstance(key, Ed25519PublicKey):
+            raise DataIntegrityError("manifest public key must be Ed25519")
+        with Path(signature).open("rb") as stream:
+            signed = stream.read(65)
+        key.verify(signed, raw)
+        if json.loads(raw) != manifest():
+            raise DataIntegrityError("loaded manifest differs from the signed manifest")
+    except (InvalidSignature, UnsupportedAlgorithm, ValueError, RecursionError) as error:
+        raise DataIntegrityError("Ed25519 manifest signature verification failed") from error
 
 
 def read_verified(name: str) -> str:
