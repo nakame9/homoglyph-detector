@@ -4,6 +4,7 @@ Sinh tự động bởi `benchmark/real_world.py`. Dữ liệu thô không nằm
 
 - phishing: OpenPhish Community Feed, lịch sử git `https://github.com/openphish/public_feed` tại `cd3df159544e`
 - hợp lệ: Chrome UX Report top 1 triệu origin, `zakird/crux-top-lists` tại `35ba243941de`
+- Brand DB 1.2.0 (`4caa1e78ca3e`)
 
 271.231 host phishing khác nhau, xuất hiện từ 2024-10-12 đến 2026-11-03; 998.337 host hợp lệ.
 
@@ -14,24 +15,24 @@ Sinh tự động bởi `benchmark/real_world.py`. Dữ liệu thô không nằm
 | | số host | tỷ lệ |
 |---|---|---|
 | toàn bộ phishing | 271.231 | 100% |
-| trong phạm vi: nhắc thương hiệu được bảo vệ | 9.211 | 3,4% |
+| trong phạm vi: nhắc thương hiệu được bảo vệ | 18.382 | 6,8% |
 | trong phạm vi: IDN | 166 | 0,1% |
-| ngoài phạm vi | 261.854 | 96,5% |
+| ngoài phạm vi | 252.683 | 93,2% |
 
 Tỷ lệ gắn cờ (SUSPICIOUS trở lên) theo profile:
 
 | tập | default | banking | browser |
 |---|---|---|---|
-| toàn bộ (mẫu ngẫu nhiên) | 3,4% (1.025/30.000) | 3,4% (1.025/30.000) | 0,2% (49/30.000) |
-| trong phạm vi: thương hiệu | 99,6% (9.176/9.211) | 99,6% (9.176/9.211) | 0,8% (72/9.211) |
-| trong phạm vi: IDN | 9,0% (15/166) | 9,0% (15/166) | 6,6% (11/166) |
-| ngoài phạm vi (mẫu ngẫu nhiên) | 0,2% (45/28.995) | 0,2% (45/28.995) | 0,1% (37/28.995) |
+| toàn bộ (mẫu ngẫu nhiên) | 5,8% (1.729/30.000) | 5,8% (1.729/30.000) | 0,2% (71/30.000) |
+| trong phạm vi: thương hiệu | 84,3% (15.494/18.382) | 84,3% (15.494/18.382) | 0,6% (103/18.382) |
+| trong phạm vi: IDN | 12,0% (20/166) | 12,0% (20/166) | 9,6% (16/166) |
+| ngoài phạm vi (mẫu ngẫu nhiên) | 0,2% (58/27.976) | 0,2% (58/27.976) | 0,2% (54/27.976) |
 
 **Đọc đúng con số "trong phạm vi: thương hiệu":** quy tắc phạm vi (host chứa từ khóa) gần trùng với logic của engine combosquat, nên recall ở profile default/banking gần như **tự chứng minh**, và quy tắc còn bắt nhầm chuỗi con (`gonzalo` chứa `zalo`). Con số có thông tin là cột `browser`, profile bỏ qua combosquat đứng một mình: nó cho biết bao nhiêu phishing thật nhắc thương hiệu là **giả mạo trông giống** (homoglyph, typo, hình ảnh) thay vì chỉ ghép tên thương hiệu.
 
-Engine đóng góp nhiều nhất cho các phát hiện trong phạm vi: combosquat 9.110, brand 69, unicode 8, visual 4.
+Engine đóng góp nhiều nhất cho các phát hiện trong phạm vi: combosquat 15.397, brand 96, visual 13, unicode 8.
 
-Ví dụ bỏ lọt trong phạm vi thương hiệu: `advpedroza.lovable.app`, `asianmomo.us`, `cont17ct-nemur-biz-zalov-kerti.pages.dev`, `cont17ct-vunem-biz-zalor-petri.pages.dev`, `crowneplazalondondocklsbyihg.spahotel.guru`, `cs.klhmomoglrzx.top`, `demo-movie-app-gamma.vercel.app`, `demo.mosci.ai`, `dpd.zalomati.cfd`, `geminizalogin.webflow.io`, `gonzalopides.github.io`, `ipkozalogujpl.com`.
+Số host bỏ lọt trong phạm vi thương hiệu ở profile default: 2.888.
 
 ## 2. Báo nhầm trên domain hợp lệ quốc tế và đa ngôn ngữ
 
@@ -53,38 +54,38 @@ Ví dụ bỏ lọt trong phạm vi thương hiệu: `advpedroza.lovable.app`, `
 
 | profile | hợp lệ MALICIOUS: không quy tắc | có quy tắc | phishing trong phạm vi MALICIOUS: không | có |
 |---|---|---|---|---|
-| default | 0,0% (8/41.620) | 0,0% (8/41.620) | 0,9% (83/9.377) | 0,9% (81/9.377) |
-| banking | 0,3% (120/41.620) | 0,3% (117/41.620) | 98,0% (9.191/9.377) | 98,0% (9.188/9.377) |
-| browser | 0,0% (1/41.620) | 0,0% (1/41.620) | 0,9% (83/9.377) | 0,9% (81/9.377) |
+| default | 0,0% (9/41.620) | 0,0% (9/41.620) | 0,6% (119/18.548) | 0,6% (114/18.548) |
+| banking | 0,3% (121/41.620) | 0,3% (118/41.620) | 83,6% (15.514/18.548) | 83,6% (15.508/18.548) |
+| browser | 0,0% (1/41.620) | 0,0% (1/41.620) | 0,6% (119/18.548) | 0,6% (114/18.548) |
 
 - domain hợp lệ không còn bị MALICIOUS nhờ quy tắc, profile `default`: không có.
 - domain hợp lệ không còn bị MALICIOUS nhờ quy tắc, profile `banking`: `mono-stil.ru`, `order.nomo.co.jp`, `www.goog1e3241.com`.
 - domain hợp lệ không còn bị MALICIOUS nhờ quy tắc, profile `browser`: không có.
 
 
-Engine gây báo nhầm (profile default): combosquat 110, brand 8, visual 2.
+Engine gây báo nhầm (profile default): combosquat 110, brand 9, visual 2.
 
-Báo nhầm còn lại ở profile browser: `connectivitycheck.platform.hicloud.com`, `akku1gk96.accounts.cloud.sap`, `sw-beta.xcloud.mn`, `hcm-eu10.hr.cloud.sap`, `adt93pwjq.accounts.cloud.sap`, `psr1.eu.fieldglass.cloud.sap`, `www.email.it`, `dnp.eoffice.go.th`.
+Báo nhầm còn lại ở profile browser: `connectivitycheck.platform.hicloud.com`, `akku1gk96.accounts.cloud.sap`, `sw-beta.xcloud.mn`, `hcm-eu10.hr.cloud.sap`, `www.conibase.com.br`, `adt93pwjq.accounts.cloud.sap`, `psr1.eu.fieldglass.cloud.sap`, `www.email.it`, `dnp.eoffice.go.th`.
 
 ## 3. Kiểm định theo thời gian (temporal validation)
 
-Train: phishing xuất hiện trước 2026-05-01; test: phishing xuất hiện từ ngày đó (7.120 host trong mẫu ngẫu nhiên, 3.700 host trong phạm vi); domain hợp lệ tách 70/30 cố định. So với cách tách ngẫu nhiên (trộn quá khứ và tương lai) để thấy mức lạc quan do rò rỉ thời gian. Recall ở FPR 1% / 0,1% với ngưỡng chọn trên chính tập test.
+Train: phishing xuất hiện trước 2026-05-01; test: phishing xuất hiện từ ngày đó (7.120 host trong mẫu ngẫu nhiên, 4.829 host trong phạm vi); domain hợp lệ tách 70/30 cố định. So với cách tách ngẫu nhiên (trộn quá khứ và tương lai) để thấy mức lạc quan do rò rỉ thời gian. Recall ở FPR 1% / 0,1% với ngưỡng chọn trên chính tập test.
 
 | mô hình | đánh giá trên | ROC-AUC | recall @ FPR 1% | recall @ FPR 0,1% | Brier | ECE |
 |---|---|---|---|---|---|---|
-| production (benchmark tổng hợp) | toàn bộ | 0,527 | 5,8% | 0,2% | 0,2693 | 0,2117 |
-| production (benchmark tổng hợp) | trong phạm vi | 0,994 | 99,1% | 0,4% | 0,0226 | 0,1344 |
-| fit trên quá khứ thật | toàn bộ | 0,528 | 6,0% | 0,0% | 0,2311 | 0,0855 |
-| fit trên quá khứ thật | trong phạm vi | 0,994 | 99,1% | 0,4% | 0,1487 | 0,3347 |
-| fit tách ngẫu nhiên | toàn bộ | 0,516 | 3,6% | 0,1% | 0,2401 | 0,0027 |
-| fit tách ngẫu nhiên | trong phạm vi | 0,991 | 98,4% | 0,8% | 0,1419 | 0,3349 |
+| production (benchmark tổng hợp) | toàn bộ | 0,536 | 7,5% | 0,3% | 0,2620 | 0,2003 |
+| production (benchmark tổng hợp) | trong phạm vi | 0,988 | 97,9% | 0,5% | 0,0255 | 0,1315 |
+| fit trên quá khứ thật | toàn bộ | 0,537 | 7,7% | 0,1% | 0,2330 | 0,1085 |
+| fit trên quá khứ thật | trong phạm vi | 0,988 | 97,9% | 0,8% | 0,1530 | 0,3242 |
+| fit tách ngẫu nhiên | toàn bộ | 0,528 | 6,0% | 0,1% | 0,2369 | 0,0213 |
+| fit tách ngẫu nhiên | trong phạm vi | 0,916 | 83,4% | 1,2% | 0,1447 | 0,2663 |
 
 Recall trong phạm vi theo tháng (mô hình production, profile default), để thấy trôi dạt theo thời gian:
 
 | tháng | 24-10 | 24-11 | 24-12 | 25-01 | 25-02 | 25-03 | 25-04 | 25-05 | 25-06 | 25-07 | 25-08 | 25-09 | 25-10 | 25-11 | 25-12 | 26-01 | 26-02 | 26-03 | 26-04 | 26-05 | 26-06 | 26-07 | 26-08 | 26-09 | 26-10 | 26-11 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| recall | 98 | 95 | 98 | 96 | 96 | 97 | 94 | 98 | 93 | 91 | 97 | 98 | 100 | 97 | 98 | 99 | 99 | 98 | 99 | 100 | 99 | 100 | 100 | 98 | 98 | 94 |
-| số host | 308 | 341 | 296 | 371 | 299 | 370 | 208 | 214 | 164 | 173 | 243 | 266 | 580 | 162 | 180 | 278 | 437 | 489 | 298 | 577 | 506 | 893 | 799 | 490 | 417 | 18 |
+| recall | 73 | 52 | 22 | 72 | 98 | 93 | 96 | 96 | 97 | 95 | 96 | 99 | 99 | 97 | 98 | 98 | 99 | 97 | 97 | 95 | 97 | 99 | 99 | 98 | 97 | 96 |
+| số host | 751 | 1021 | 2046 | 1375 | 1215 | 982 | 653 | 585 | 338 | 365 | 493 | 653 | 735 | 333 | 345 | 360 | 537 | 563 | 369 | 710 | 586 | 1041 | 1066 | 820 | 583 | 23 |
 
 ## 4. Kiểm thử adversarial
 
@@ -94,21 +95,21 @@ Fit lại tầng hợp nhất không có một loại tấn công của benchmar
 
 | kỹ thuật bị giữ lại | recall khi đã thấy | recall khi chưa thấy |
 |---|---|---|
-| brand/addition | 85,7% | 85,7% |
-| brand/bitsquatting | 90,1% | 90,1% |
-| brand/cyrillic | 90,9% | 90,9% |
-| brand/dictionary | 82,1% | 82,1% |
-| brand/homoglyph | 91,1% | 59,9% |
-| brand/hyphenation | 92,9% | 92,9% |
-| brand/insertion | 86,2% | 86,2% |
-| brand/omission | 91,3% | 91,3% |
-| brand/plural | 86,7% | 86,7% |
-| brand/repetition | 94,2% | 94,2% |
-| brand/replacement | 88,2% | 88,2% |
+| brand/addition | 84,8% | 84,8% |
+| brand/bitsquatting | 89,0% | 89,0% |
+| brand/cyrillic | 76,9% | 76,9% |
+| brand/dictionary | 85,6% | 85,6% |
+| brand/homoglyph | 93,7% | 61,8% |
+| brand/hyphenation | 92,4% | 92,4% |
+| brand/insertion | 85,2% | 85,2% |
+| brand/omission | 91,2% | 91,2% |
+| brand/plural | 87,1% | 87,1% |
+| brand/repetition | 92,2% | 92,2% |
+| brand/replacement | 87,2% | 87,2% |
 | brand/subdomain | 92,1% | 92,1% |
-| brand/transposition | 92,7% | 92,7% |
-| brand/various | 75,0% | 75,0% |
-| brand/vowel-swap | 89,6% | 89,6% |
+| brand/transposition | 92,2% | 92,2% |
+| brand/various | 76,5% | 76,5% |
+| brand/vowel-swap | 90,0% | 90,0% |
 | curated/bidi | 100,0% | 100,0% |
 | curated/combosquat | 100,0% | 100,0% |
 | curated/display-name | 100,0% | 100,0% |
@@ -118,27 +119,28 @@ Fit lại tầng hợp nhất không có một loại tấn công của benchmar
 | curated/invisible | 100,0% | 100,0% |
 | curated/mixed-number | 100,0% | 100,0% |
 | curated/whole-script | 100,0% | 100,0% |
-| unprotected/homoglyph | 47,4% | 0,0% |
+| unprotected/cyrillic | 0,0% | 0,0% |
+| unprotected/homoglyph | 52,1% | 0,0% |
 
-### Kỹ thuật mới chưa từng dùng khi phát triển
+### Tập kiểm thử adversarial cố định
 
-203 biến thể trong `benchmark/adversarial.jsonl`, sinh từ 11 kỹ thuật không có trong dnstwist, golden corpus hay bất kỳ test nào trước đó.
+203 mẫu từ `benchmark/adversarial.jsonl`, chia theo kỹ thuật.
 
 | kỹ thuật | mô tả | số mẫu | default | banking | browser |
 |---|---|---|---|---|---|
 | `latin_ext_homoglyph` | chữ Latin mở rộng / IPA trông giống (ɑ, ı, ɡ, ᴏ) | 19 | 100,0% | 100,0% | 100,0% |
-| `armenian_homoglyph` | chữ Armenia trông giống (օ, ս, հ, ո) | 17 | 100,0% | 100,0% | 100,0% |
 | `uppercase_cyrillic` | viết hoa, một chữ Cyrillic hoa | 19 | 100,0% | 100,0% | 100,0% |
 | `math_alphanumeric` | chữ toán học 𝐩𝐚𝐲𝐩𝐚𝐥 (IDNA ánh xạ về ASCII) | 19 | 100,0% | 100,0% | 100,0% |
 | `heavy_leet` | thay nhiều chữ bằng số, kể cả cặp không có trong bảng (3→e, 4→a, 7→t) | 19 | 47,4% | 47,4% | 47,4% |
 | `leet_plus_tld_swap` | thay chữ bằng số + đổi đuôi | 19 | 100,0% | 100,0% | 100,0% |
-| `platform_subdomain` | tên thương hiệu trên nền tảng hosting (kiểu phổ biến nhất ngoài thực tế) | 19 | 89,5% | 89,5% | 0,0% |
-| `brand_as_subdomain` | domain thật đặt làm subdomain của domain kẻ gian | 19 | 89,5% | 89,5% | 0,0% |
-| `split_by_dot` | tách tên thương hiệu bằng dấu chấm | 15 | 100,0% | 100,0% | 0,0% |
+| `platform_subdomain` | tên thương hiệu trên nền tảng hosting (kiểu phổ biến nhất ngoài thực tế) | 19 | 100,0% | 100,0% | 0,0% |
+| `brand_as_subdomain` | domain thật đặt làm subdomain của domain kẻ gian | 19 | 100,0% | 100,0% | 0,0% |
 | `homoglyph_combosquat` | homoglyph Cyrillic + từ ghép | 19 | 100,0% | 100,0% | 100,0% |
 | `double_letter_drop` | bỏ một chữ cái đôi / thêm chữ cái đôi | 19 | 89,5% | 89,5% | 89,5% |
+| `armenian_homoglyph` | chữ Armenia trông giống (օ, ս, հ, ո) | 17 | 100,0% | 100,0% | 100,0% |
+| `split_by_dot` | tách tên thương hiệu bằng dấu chấm | 15 | 100,0% | 100,0% | 0,0% |
 
-Ví dụ bỏ lọt: `4ppl3.com`, `p4yp4l.com`, `micro5of7.com`, `goo9l3.com`, `9m4il.com`, `f4ce8ook.com`, `me5s3nger.com`, `4m4zon.com`, `wh47sapp.com`, `momo-wallet.web.app`, `momo.vn.support-24.xyz`, `moomo.net`.
+Số mẫu bỏ lọt ở profile default: 12.
 
 ## 5. Hiệu chỉnh xác suất (calibration)
 
@@ -146,19 +148,19 @@ Ví dụ bỏ lọt: `4ppl3.com`, `p4yp4l.com`, `micro5of7.com`, `goo9l3.com`, `
 
 | đánh giá | tỷ lệ tấn công | Brier | ECE |
 |---|---|---|---|
-| benchmark tổng hợp, tập test | 37,1% | 0,0572 | 0,0644 |
-| phishing thật sau mốc, production | 36,2% | 0,2693 | 0,2117 |
-| như trên, hiệu chỉnh base rate 0,36 | 36,2% | 0,2729 | 0,2201 |
-| phishing thật, fit trên quá khứ | 36,2% | 0,2311 | 0,0855 |
+| benchmark tổng hợp, tập test | 41,4% | 0,0534 | 0,0635 |
+| phishing thật sau mốc, production | 36,2% | 0,2620 | 0,2003 |
+| như trên, hiệu chỉnh base rate 0,36 | 36,2% | 0,2712 | 0,2222 |
+| phishing thật, fit trên quá khứ | 36,2% | 0,2330 | 0,1085 |
 
-Xác suất của mô hình production giả định tỷ lệ tấn công 38,0% (tập train của benchmark). Precision thật khi triển khai, với recall và FPR đo trên phishing thật sau mốc (profile default):
+Xác suất của mô hình production giả định tỷ lệ tấn công 40,8% (tập train của benchmark). Precision thật khi triển khai, với recall và FPR đo trên phishing thật sau mốc (profile default):
 
 | tỷ lệ tấn công trong lưu lượng | precision trong phạm vi | precision toàn bộ |
 |---|---|---|
-| 0,1 | 97,1% | 66,3% |
-| 0,01 | 75,4% | 15,2% |
-| 0,001 | 23,3% | 1,7% |
+| 0,1 | 97,1% | 71,8% |
+| 0,01 | 75,1% | 18,8% |
+| 0,001 | 23,0% | 2,2% |
 | 0,0001 | 2,9% | 0,2% |
 
-(FPR 0,3%, recall trong phạm vi 99,1%, toàn bộ 5,8%.) Dùng `--base-rate` để báo cáo xác suất theo tỷ lệ của hệ thống bạn.
+(FPR 0,3%, recall trong phạm vi 97,9%, toàn bộ 7,5%.) Dùng `--base-rate` để báo cáo xác suất theo tỷ lệ của hệ thống bạn.
 

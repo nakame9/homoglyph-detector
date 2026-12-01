@@ -71,3 +71,14 @@ python benchmark/real_world.py prepare-baseline private/labeled.jsonl --output b
 Chỉ dùng development/validation để chọn thay đổi. Khóa ứng viên và ngưỡng trước
 khi chấm holdout một lần. B1 vẫn cần 200–400 ca dương mỗi nhóm và tập benign đại
 diện; việc công cụ chạy được trên dữ liệu tổng hợp chưa hoàn thành B1.
+
+## Chấm baseline
+
+```bash
+python benchmark/real_world.py evaluate-baseline benchmark/.cache/baseline-v1 --split validation --lock private/candidate.json
+python benchmark/real_world.py evaluate-baseline benchmark/.cache/baseline-v1 --split holdout --lock private/candidate.json
+```
+
+Lệnh chấm xuất số verdict theo nhãn và cohort. Khóa chứa hash manifest, cấu hình detector và ngưỡng profile.
+Bước holdout kiểm tra khóa và SHA-256 của tập mẫu trước khi chấm. Các ca có đầu vào gốc vượt giới hạn 8.192
+ký tự được đếm riêng vì bản rút gọn có thể cho verdict khác.

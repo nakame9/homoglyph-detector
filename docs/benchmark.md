@@ -75,10 +75,10 @@ Benchmark tổng hợp có giới hạn cơ bản: domain sinh bằng công cụ
 
 | Hạng mục | Dữ liệu | Kết quả chính |
 |---|---|---|
-| 1. Phishing thật | 271.231 host từ toàn bộ lịch sử git của [OpenPhish Community Feed](https://github.com/openphish/public_feed), 10/2024 → 11/2026, mỗi host kèm thời điểm xuất hiện đầu tiên | chỉ **3,5%** thuộc phạm vi công cụ; phát hiện **3,4%** toàn bộ; trong phạm vi chủ yếu là combosquat, chỉ 0,8% có bằng chứng giả mạo trông giống (profile `browser`); homograph IDN chiếm 0,06% |
-| 2. Domain hợp lệ quốc tế | 41.620 host từ [Chrome UX Report](https://github.com/zakird/crux-top-lists) top 1 triệu (phân bố thật theo quốc gia), gồm toàn bộ 1.678 IDN | FPR 0,1–0,3% mọi khu vực, 0% Việt Nam; báo nhầm còn lại chủ yếu là domain của chính thương hiệu chưa có trong database (`cloud.microsoft`, `hicloud.com`) |
-| 3. Temporal validation | fit trên phishing trước 01/05/2026, test trên phishing sau mốc | xếp hạng không đổi (ROC-AUC 0,994 trong phạm vi cho cả mô hình hiện tại lẫn mô hình fit trên quá khứ); recall trong phạm vi ổn định 91–100% mỗi tháng; mô hình hiện tại **lệch calibration** trên dữ liệu thật (ECE 0,21 so với 0,06 trên benchmark) |
-| 4. Adversarial | leave-one-technique-out trên benchmark; 203 biến thể từ 11 kỹ thuật chưa từng dùng | homoglyph Latin mở rộng / Armenia / chữ toán học / Cyrillic hoa: 100%; thay chữ bằng số ngoài bảng (`4ppl3`, `p4yp4l`): **47%**; bỏ loại `dictionary` khi fit, recall loại đó vẫn 82,1% (trước brand DB 1.1.0 là 0%) |
+| 1. Phishing thật | 271.231 host từ lịch sử [OpenPhish Community Feed](https://github.com/openphish/public_feed), 10/2024 → 11/2026 | Brand DB 1.2.0 và profile default gắn cờ 5,8% mẫu ngẫu nhiên và 84,3% nhóm có từ khóa thương hiệu |
+| 2. Domain hợp lệ quốc tế | 41.620 host từ [Chrome UX Report](https://github.com/zakird/crux-top-lists), gồm 1.678 IDN | FPR làm tròn theo khu vực từ 0,0% đến 0,3% với Brand DB 1.2.0 |
+| 3. Temporal validation | Fit trên phishing trước 01/05/2026, test trên phishing sau mốc | So sánh độ ổn định và calibration theo thời gian trong báo cáo đầy đủ |
+| 4. Adversarial | Leave-one-technique-out trên benchmark và 203 mẫu cố định từ 11 kỹ thuật | Báo cáo ghi recall từng kỹ thuật theo profile |
 | 5. Calibration | Brier, ECE, [reliability diagram](img/reliability.svg) | xem bên dưới |
 
 **Đánh giá thực tế đã phát hiện một lỗi báo nhầm** mà benchmark tổng hợp và golden corpus đều bỏ sót: chữ Latin có dấu hoặc chữ ghép (`mæglerhuset.dk`, `borsaekranı.com`) bị coi là "cả nhãn trông như ASCII". Đã sửa: FPR trên IDN hợp lệ giảm từ 0,3% xuống 0,1%, ở profile `browser` từ 0,2% xuống 0%.

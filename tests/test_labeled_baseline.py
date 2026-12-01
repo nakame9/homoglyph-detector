@@ -24,6 +24,25 @@ def run_baseline(input_path, output, coverage=0):
     ], capture_output=True, text=True, encoding="utf-8")
 
 
+def test_holdout_requires_the_frozen_profile_and_bundle(tmp_path):
+    source = tmp_path / "input.jsonl"
+    source.write_text(json.dumps({"url": "https://example.org/?PRIVATE_TOKEN", "label": "benign",
+                                  "observed_on": "2026-03-02"}), encoding="utf-8")
+    bundle = tmp_path / "bundle"
+    assert run_baseline(source, bundle).returncode == 0
+    lock = tmp_path / "candidate.json"
+    command = [sys.executable, str(ROOT / "benchmark" / "real_world.py"), "evaluate-baseline", str(bundle)]
+    validation = subprocess.run(command + ["--split", "validation", "--lock", str(lock)], capture_output=True)
+    assert validation.returncode == 0, validation.stderr
+    holdout = command + ["--split", "holdout", "--lock", str(lock)]
+    result = subprocess.run(holdout, capture_output=True)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["by_label"] == {"benign": {"SAFE": 1}}
+    assert b"PRIVATE_TOKEN" not in result.stdout and b"example.org" not in result.stdout
+    changed = subprocess.run(holdout + ["--profile", "browser"], capture_output=True)
+    assert changed.returncode == 1 and not changed.stdout
+
+
 def test_offline_baseline_is_private_reproducible_and_split_by_registered_domain(tmp_path):
     rows = [
         {"url": "https://apple.com/", "label": "benign", "observed_on": "2026-03-12"},

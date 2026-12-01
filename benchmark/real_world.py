@@ -45,7 +45,7 @@ sys.path.insert(0, str(ROOT / "benchmark"))
 from calibrate import fit, reliability, roc_auc, sigmoid  # noqa: E402
 
 from homoglyph_detector.analyzer import run_engines  # noqa: E402
-from homoglyph_detector.brands import load, load_brands, resolve  # noqa: E402
+from homoglyph_detector.brands import load, resolve  # noqa: E402
 from homoglyph_detector.engines import ENGINES  # noqa: E402
 from homoglyph_detector.scoring import at_base_rate, calibration, has_independent_evidence, profile  # noqa: E402
 
@@ -202,63 +202,19 @@ def brier(y: list[int], p: list[float]) -> float:
     return sum((pi - yi) ** 2 for pi, yi in zip(p, y)) / len(y)
 
 
-# --- adversarial ------------------------------------------------------------------
-
-LATIN_EXT = {"a": "ɑ", "i": "ı", "g": "ɡ", "o": "ᴏ", "c": "ᴄ", "s": "ꜱ", "u": "ᴜ"}
-ARMENIAN = {"o": "օ", "u": "ս", "h": "հ", "n": "ո", "q": "զ", "g": "ց", "d": "ԁ"}
-LEET = {"a": "4", "e": "3", "o": "0", "s": "5", "i": "1", "g": "9", "t": "7", "b": "8"}
-MATH_BOLD = {ch: chr(0x1D41A + i) for i, ch in enumerate("abcdefghijklmnopqrstuvwxyz")}
-PLATFORMS = ["vercel.app", "pages.dev", "github.io", "netlify.app", "web.app", "workers.dev", "r2.dev"]
-WORDS = ["login", "secure", "verify", "support", "account", "wallet", "update", "help"]
-
-
-def _swap(word: str, table: dict, rng: random.Random, k: int = 1) -> str:
-    spots = [i for i, ch in enumerate(word) if ch in table]
-    for i in rng.sample(spots, min(k, len(spots))):
-        word = word[:i] + table[word[i]] + word[i + 1:]
-    return word
-
-
-NOVEL_TECHNIQUES = {
-    # each: (description, generator(brand keyword, official domain, rng) -> attack or None)
-    "latin_ext_homoglyph": ("chữ Latin mở rộng / IPA trông giống (ɑ, ı, ɡ, ᴏ)",
-                            lambda k, d, r: _swap(k, LATIN_EXT, r) + "." + d.split(".", 1)[1]),
-    "armenian_homoglyph": ("chữ Armenia trông giống (օ, ս, հ, ո)", lambda k, d, r: _swap(k, ARMENIAN, r) + ".com"),
-    "uppercase_cyrillic": ("viết hoa, một chữ Cyrillic hoa", lambda k, d, r: _swap(
-        k.upper(), {"A": "А", "E": "Е", "O": "О", "P": "Р", "C": "С", "K": "К"}, r)
-        + ".COM"),
-    "math_alphanumeric": ("chữ toán học 𝐩𝐚𝐲𝐩𝐚𝐥 (IDNA ánh xạ về ASCII)",
-                          lambda k, d, r: "".join(MATH_BOLD.get(c, c) for c in k) + ".com"),
-    "heavy_leet": ("thay nhiều chữ bằng số, kể cả cặp không có trong bảng (3→e, 4→a, 7→t)",
-                   lambda k, d, r: _swap(k, LEET, r, 2) + ".com"),
-    "leet_plus_tld_swap": ("thay chữ bằng số + đổi đuôi", lambda k, d, r: _swap(k, LEET, r) + "." + r.choice(
-        ["top", "xyz", "shop", "cc", "icu", "online"])),
-    "platform_subdomain": ("tên thương hiệu trên nền tảng hosting (kiểu phổ biến nhất ngoài thực tế)",
-                           lambda k, d, r: f"{k}-{r.choice(WORDS)}.{r.choice(PLATFORMS)}"),
-    "brand_as_subdomain": ("domain thật đặt làm subdomain của domain kẻ gian",
-                           lambda k, d, r: f"{d}.{r.choice(WORDS)}-{r.randint(10, 99)}.{r.choice(['top', 'com', 'xyz'])}"),
-    "split_by_dot": ("tách tên thương hiệu bằng dấu chấm", lambda k, d, r: (
-        f"{k[:len(k) // 2]}.{k[len(k) // 2:]}-{r.choice(WORDS)}.com" if len(k) >= 6 else None)),
-    "homoglyph_combosquat": ("homoglyph Cyrillic + từ ghép", lambda k, d, r: f"{r.choice(WORDS)}-" + _swap(
-        k, {"a": "а", "o": "о", "e": "е", "p": "р", "c": "с"}, r) + ".com"),
-    "double_letter_drop": ("bỏ một chữ cái đôi / thêm chữ cái đôi", lambda k, d, r: (
-        re.sub(r"(.)\1", r"\1", k, count=1) if re.search(r"(.)\1", k) else re.sub(r"([aeiou])", r"\1\1", k, count=1))
-        + ".net"),
+TECHNIQUE_DESCRIPTIONS = {
+    'latin_ext_homoglyph': 'chữ Latin mở rộng / IPA trông giống (ɑ, ı, ɡ, ᴏ)',
+    'armenian_homoglyph': 'chữ Armenia trông giống (օ, ս, հ, ո)',
+    'uppercase_cyrillic': 'viết hoa, một chữ Cyrillic hoa',
+    'math_alphanumeric': 'chữ toán học 𝐩𝐚𝐲𝐩𝐚𝐥 (IDNA ánh xạ về ASCII)',
+    'heavy_leet': 'thay nhiều chữ bằng số, kể cả cặp không có trong bảng (3→e, 4→a, 7→t)',
+    'leet_plus_tld_swap': 'thay chữ bằng số + đổi đuôi',
+    'platform_subdomain': 'tên thương hiệu trên nền tảng hosting (kiểu phổ biến nhất ngoài thực tế)',
+    'brand_as_subdomain': 'domain thật đặt làm subdomain của domain kẻ gian',
+    'split_by_dot': 'tách tên thương hiệu bằng dấu chấm',
+    'homoglyph_combosquat': 'homoglyph Cyrillic + từ ghép',
+    'double_letter_drop': 'bỏ một chữ cái đôi / thêm chữ cái đôi',
 }
-
-
-def build_adversarial() -> list[dict]:
-    rng = random.Random(SEED)
-    rows = []
-    for brand in load_brands():
-        domain = brand["domains"][0]
-        for keyword in brand["keywords"]:
-            for name, (_, make) in NOVEL_TECHNIQUES.items():
-                attack = make(keyword, domain, rng)
-                if attack and attack.lower() != domain:
-                    rows.append({"technique": name, "brand": brand["name"], "input": attack})
-    ADVERSARIAL.write_text("".join(json.dumps(r, ensure_ascii=True) + "\n" for r in rows), "utf-8")
-    return rows
 
 
 # --- figure -----------------------------------------------------------------------
@@ -267,6 +223,7 @@ def reliability_figure(curves: dict[str, tuple[list[int], list[float]]]) -> None
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    matplotlib.rcParams["svg.hashsalt"] = "homoglyph-detector"
     fig, ax = plt.subplots(figsize=(6.4, 5.2))
     ax.plot([0, 1], [0, 1], color="#888", linestyle="--", linewidth=1, label="hiệu chỉnh hoàn hảo")
     for (label, (y, p)), color in zip(curves.items(), ["#2563eb", "#dc2626", "#16a34a", "#9333ea"]):
@@ -285,6 +242,8 @@ def reliability_figure(curves: dict[str, tuple[list[int], list[float]]]) -> None
     fig.tight_layout()
     fig.savefig(FIGURE, format="svg", metadata={"Date": None})
     plt.close(fig)
+    FIGURE.write_text("\n".join(line.rstrip() for line in FIGURE.read_text("utf-8").splitlines()) + "\n",
+                      encoding="utf-8", newline="\n")
 
 
 # --- main -------------------------------------------------------------------------
@@ -293,13 +252,15 @@ def main() -> int:
     os.environ.pop("HOMOGLYPH_BRANDS", None)   # use the bundled brands, as calibration does
     CACHE.mkdir(exist_ok=True)
     rng = random.Random(SEED)
-    keywords = [k for b in load_brands() for k in b["keywords"]]
+    brands, (database,) = load()
+    keywords = [k for b in brands for k in b["keywords"]]
     w0 = production_weights()
     lines = ["# Đánh giá thực tế", "",
              "Sinh tự động bởi `benchmark/real_world.py`. Dữ liệu thô không nằm trong repo (điều khoản OpenPhish: "
              "chỉ dùng phi thương mại); script tải lại từ đúng commit đã ghim:", "",
              f"- phishing: OpenPhish Community Feed, lịch sử git `{OPENPHISH_REPO}` tại `{OPENPHISH_COMMIT[:12]}`",
-             f"- hợp lệ: Chrome UX Report top 1 triệu origin, `zakird/crux-top-lists` tại `{CRUX_COMMIT[:12]}`", ""]
+             f"- hợp lệ: Chrome UX Report top 1 triệu origin, `zakird/crux-top-lists` tại `{CRUX_COMMIT[:12]}`",
+             f"- Brand DB {database.version} (`{database.sha256[:12]}`)", ""]
 
     # data
     phish_first = phishing_hosts()
@@ -343,7 +304,7 @@ def main() -> int:
     for h in in_scope_hosts:
         if flagged(p0[h]):
             by_engine[NAMES[max(range(len(NAMES)), key=lambda i: scores[h][i] * w0[i + 1])]] += 1
-    missed = [h for h in groups["trong phạm vi: thương hiệu"] if not flagged(p0[h])]
+    missed = sum(not flagged(p0[h]) for h in groups["trong phạm vi: thương hiệu"])
     lines += ["", "**Đọc đúng con số \"trong phạm vi: thương hiệu\":** quy tắc phạm vi (host chứa từ khóa) gần trùng với "
               "logic của engine combosquat, nên recall ở profile default/banking gần như **tự chứng minh**, và quy tắc còn bắt "
               "nhầm chuỗi con (`gonzalo` chứa `zalo`). Con số có thông tin là cột `browser`, profile bỏ qua combosquat đứng "
@@ -351,7 +312,7 @@ def main() -> int:
               "thay vì chỉ ghép tên thương hiệu.", "",
               "Engine đóng góp nhiều nhất cho các phát hiện trong phạm vi: " +
               ", ".join(f"{n} {num(c)}" for n, c in by_engine.most_common()) + ".", "",
-              "Ví dụ bỏ lọt trong phạm vi thương hiệu: " + ", ".join(f"`{h}`" for h in sorted(missed)[:12]) + ".", ""]
+              f"Số host bỏ lọt trong phạm vi thương hiệu ở profile default: {num(missed)}.", ""]
 
     # 2. benign by region
     lines += ["## 2. Báo nhầm trên domain hợp lệ quốc tế và đa ngôn ngữ", "",
@@ -450,19 +411,17 @@ def main() -> int:
         seen = sum(prob(w0, s) >= 0.5 for s in held) / len(held)
         unseen = sum(prob(w, s) >= 0.5 for s in held) / len(held)
         lines.append(f"| {cat} | {pct(seen)} | {pct(unseen)} |")
-    adversarial = build_adversarial()
+    adversarial = [json.loads(line) for line in ADVERSARIAL.read_text("utf-8").splitlines()]
     adv_scores = score_all([r["input"] for r in adversarial])
-    lines += ["", "### Kỹ thuật mới chưa từng dùng khi phát triển", "",
-              f"{len(adversarial)} biến thể trong `benchmark/adversarial.jsonl`, sinh từ {len(NOVEL_TECHNIQUES)} kỹ thuật "
-              "không có trong dnstwist, golden corpus hay bất kỳ test nào trước đó.", "",
+    lines += ["", "### Tập kiểm thử adversarial cố định", "",
+              f"{len(adversarial)} mẫu từ `benchmark/adversarial.jsonl`, chia theo kỹ thuật.", "",
               "| kỹ thuật | mô tả | số mẫu | default | banking | browser |", "|---|---|---|---|---|---|"]
-    for name, (desc, _) in NOVEL_TECHNIQUES.items():
+    for name in dict.fromkeys(r["technique"] for r in adversarial):
         rows = [r["input"] for r in adversarial if r["technique"] == name]
-        lines.append(f"| `{name}` | {desc} | {len(rows)} | " + " | ".join(
+        lines.append(f"| `{name}` | {TECHNIQUE_DESCRIPTIONS.get(name, name)} | {len(rows)} | " + " | ".join(
             pct(sum(flagged(prob(w0, adv_scores[x]), name=n) for x in rows) / len(rows)) for n in ("default", "banking", "browser")) + " |")
-    adv_missed = [r["input"] for r in adversarial if not flagged(prob(w0, adv_scores[r["input"]]))]
-    lines += ["", "Ví dụ bỏ lọt: " + ", ".join(f"`{x.encode('unicode_escape').decode() if not x.isascii() else x}`"
-                                           for x in adv_missed[:12]) + ".", ""]
+    adv_missed = sum(not flagged(prob(w0, adv_scores[r["input"]])) for r in adversarial)
+    lines += ["", f"Số mẫu bỏ lọt ở profile default: {num(adv_missed)}.", ""]
 
     # 5. calibration
     model = calibration()
@@ -507,9 +466,12 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["prepare-baseline"]:
         from labeled_baseline import main as prepare_baseline
         sys.exit(prepare_baseline(sys.argv[2:]))
+    if sys.argv[1:2] == ["evaluate-baseline"]:
+        from evaluate_baseline import main as evaluate_baseline
+        sys.exit(evaluate_baseline(sys.argv[2:], engine_digest))
     if sys.argv[1:] in (["--help"], ["-h"]):
         print(__doc__)
         sys.exit(0)
     if sys.argv[1:]:
-        sys.exit("usage: real_world.py [prepare-baseline --help]")
+        sys.exit("usage: real_world.py [prepare-baseline | evaluate-baseline] --help")
     sys.exit(main())
