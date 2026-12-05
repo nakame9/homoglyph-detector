@@ -32,7 +32,7 @@ Số liệu đo trên tập test của benchmark (domain mô hình chưa thấy)
 
 - **`default`** — ngưỡng xác suất dễ hiểu: SUSPICIOUS khi khả năng tấn công cao hơn không (0.5), MALICIOUS khi 9 trên 10.
 - **`banking`** — có bằng chứng là chặn (MALICIOUS), kể cả combosquat như `paypal-login.com`; báo nhầm được xử lý bằng xác thực bổ sung. Mục tiêu: FPR ≤ 5% / 2%.
-- **`browser`** — chỉ cảnh báo khi có bằng chứng giả mạo mạnh (homograph, typosquat, giống hình ảnh), bỏ qua combosquat đứng một mình. Mục tiêu: FPR ≤ 0,2% / 0,05%.
+- **`browser`** — chỉ cảnh báo khi có bằng chứng giả mạo mạnh (homograph, typosquat, giống hình ảnh), bỏ qua combosquat đứng một mình. Mục tiêu: FPR ≤ 0,2% / 0,02%.
 
 Cùng một domain, ba kết luận:
 
@@ -74,9 +74,9 @@ Các điểm vận hành hiện có (ngưỡng chọn trên tập train, số li
 
 | Ngân sách FPR tối đa | Ngưỡng | recall | báo nhầm / 10k |
 |---|---|---|---|
-| 0.0005 | 0.98 | 0.18 | 6 |
-| 0.002 | 0.84 | 0.64 | 26 |
-| 0.02 | 0.27 | 0.87 | 160 |
+| 0.0002 | 0.99 | 0.18 | 6 |
+| 0.0005 | 0.89 | 0.62 | 10 |
+| 0.02 | 0.34 | 0.83 | 140 |
 
 ## Quy tắc visual-only
 

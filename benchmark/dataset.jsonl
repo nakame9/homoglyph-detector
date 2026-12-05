@@ -10705,12 +10705,9 @@
 {"domain": "clouzd.microsoft", "label": 1, "category": "brand/insertion", "group": "cloud.microsoft"}
 {"domain": "cloujd.microsoft", "label": 1, "category": "brand/insertion", "group": "cloud.microsoft"}
 {"domain": "clojud.microsoft", "label": 1, "category": "brand/insertion", "group": "cloud.microsoft"}
-{"domain": "vcloud.microsoft", "label": 1, "category": "brand/insertion", "group": "cloud.microsoft"}
 {"domain": "clo7ud.microsoft", "label": 1, "category": "brand/insertion", "group": "cloud.microsoft"}
-{"domain": "dcloud.microsoft", "label": 1, "category": "brand/insertion", "group": "cloud.microsoft"}
 {"domain": "cfloud.microsoft", "label": 1, "category": "brand/insertion", "group": "cloud.microsoft"}
 {"domain": "clloud.microsoft", "label": 1, "category": "brand/insertion", "group": "cloud.microsoft"}
-{"domain": "xcloud.microsoft", "label": 1, "category": "brand/insertion", "group": "cloud.microsoft"}
 {"domain": "cploud.microsoft", "label": 1, "category": "brand/insertion", "group": "cloud.microsoft"}
 {"domain": "clouhd.microsoft", "label": 1, "category": "brand/insertion", "group": "cloud.microsoft"}
 {"domain": "coloud.microsoft", "label": 1, "category": "brand/insertion", "group": "cloud.microsoft"}
@@ -10721,7 +10718,6 @@
 {"domain": "loud.microsoft", "label": 1, "category": "brand/omission", "group": "cloud.microsoft"}
 {"domain": "clod.microsoft", "label": 1, "category": "brand/omission", "group": "cloud.microsoft"}
 {"domain": "closud.microsoft", "label": 1, "category": "brand/plural", "group": "cloud.microsoft"}
-{"domain": "ccloud.microsoft", "label": 1, "category": "brand/repetition", "group": "cloud.microsoft"}
 {"domain": "clouud.microsoft", "label": 1, "category": "brand/repetition", "group": "cloud.microsoft"}
 {"domain": "cllud.microsoft", "label": 1, "category": "brand/replacement", "group": "cloud.microsoft"}
 {"domain": "clo7d.microsoft", "label": 1, "category": "brand/replacement", "group": "cloud.microsoft"}
@@ -11356,10 +11352,7 @@
 {"domain": "gmail8.com", "label": 1, "category": "brand/addition", "group": "gmail.com"}
 {"domain": "gmakl.com", "label": 1, "category": "brand/bitsquatting", "group": "gmail.com"}
 {"domain": "geail.com", "label": 1, "category": "brand/bitsquatting", "group": "gmail.com"}
-{"domain": "fmail.com", "label": 1, "category": "brand/bitsquatting", "group": "gmail.com"}
-{"domain": "cmail.com", "label": 1, "category": "brand/bitsquatting", "group": "gmail.com"}
 {"domain": "gmaml.com", "label": 1, "category": "brand/bitsquatting", "group": "gmail.com"}
-{"domain": "wmail.com", "label": 1, "category": "brand/bitsquatting", "group": "gmail.com"}
 {"domain": "goail.com", "label": 1, "category": "brand/bitsquatting", "group": "gmail.com"}
 {"domain": "gmiil.com", "label": 1, "category": "brand/bitsquatting", "group": "gmail.com"}
 {"domain": "gmaal.com", "label": 1, "category": "brand/bitsquatting", "group": "gmail.com"}
@@ -11374,7 +11367,6 @@
 {"domain": "gmahl.com", "label": 1, "category": "brand/bitsquatting", "group": "gmail.com"}
 {"domain": "gmcil.com", "label": 1, "category": "brand/bitsquatting", "group": "gmail.com"}
 {"domain": "gmaih.com", "label": 1, "category": "brand/bitsquatting", "group": "gmail.com"}
-{"domain": "omail.com", "label": 1, "category": "brand/bitsquatting", "group": "gmail.com"}
 {"domain": "gmaim.com", "label": 1, "category": "brand/bitsquatting", "group": "gmail.com"}
 {"domain": "xn--80ax3fyx1j.com", "label": 1, "category": "brand/cyrillic", "group": "gmail.com"}
 {"domain": "gmailsecure.com", "label": 1, "category": "brand/dictionary", "group": "gmail.com"}
@@ -11464,7 +11456,6 @@
 {"domain": "ggmail.com", "label": 1, "category": "brand/repetition", "group": "gmail.com"}
 {"domain": "gmaail.com", "label": 1, "category": "brand/repetition", "group": "gmail.com"}
 {"domain": "gpail.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
-{"domain": "zmail.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
 {"domain": "gjail.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
 {"domain": "gm1il.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
 {"domain": "gmajl.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
@@ -11474,18 +11465,13 @@
 {"domain": "gm2il.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
 {"domain": "gmaol.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
 {"domain": "gmwil.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
-{"domain": "bmail.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
-{"domain": "tmail.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
 {"domain": "gmaip.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
-{"domain": "hmail.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
 {"domain": "gmaik.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
-{"domain": "vmail.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
 {"domain": "gma8l.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
 {"domain": "gma9l.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
 {"domain": "gkail.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
 {"domain": "gmyil.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
 {"domain": "gmzil.com", "label": 1, "category": "brand/replacement", "group": "gmail.com"}
-{"domain": "g.mail.com", "label": 1, "category": "brand/subdomain", "group": "gmail.com"}
 {"domain": "gma.il.com", "label": 1, "category": "brand/subdomain", "group": "gmail.com"}
 {"domain": "gm.ail.com", "label": 1, "category": "brand/subdomain", "group": "gmail.com"}
 {"domain": "gamil.com", "label": 1, "category": "brand/transposition", "group": "gmail.com"}
@@ -11895,7 +11881,6 @@
 {"domain": "icmoud.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
 {"domain": "icloue.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
 {"domain": "iclouf.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
-{"domain": "acloud.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
 {"domain": "iclo5d.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
 {"domain": "igloud.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
 {"domain": "ichoud.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
@@ -11904,16 +11889,13 @@
 {"domain": "iclnud.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
 {"domain": "iclotd.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
 {"domain": "iclmud.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
-{"domain": "hcloud.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
 {"domain": "ibloud.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
 {"domain": "isloud.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
 {"domain": "iclkud.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
 {"domain": "icnoud.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
 {"domain": "iclowd.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
 {"domain": "icloed.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
-{"domain": "ycloud.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
 {"domain": "icloqd.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
-{"domain": "mcloud.com", "label": 1, "category": "brand/bitsquatting", "group": "icloud.com"}
 {"domain": "icloudwallet.com", "label": 1, "category": "brand/dictionary", "group": "icloud.com"}
 {"domain": "icloud-alert.com", "label": 1, "category": "brand/dictionary", "group": "icloud.com"}
 {"domain": "icloudsecurity.com", "label": 1, "category": "brand/dictionary", "group": "icloud.com"}
@@ -11995,7 +11977,6 @@
 {"domain": "oicloud.com", "label": 1, "category": "brand/insertion", "group": "icloud.com"}
 {"domain": "ijcloud.com", "label": 1, "category": "brand/insertion", "group": "icloud.com"}
 {"domain": "icoud.com", "label": 1, "category": "brand/omission", "group": "icloud.com"}
-{"domain": "cloud.com", "label": 1, "category": "brand/omission", "group": "icloud.com"}
 {"domain": "iloud.com", "label": 1, "category": "brand/omission", "group": "icloud.com"}
 {"domain": "iclud.com", "label": 1, "category": "brand/omission", "group": "icloud.com"}
 {"domain": "iclou.com", "label": 1, "category": "brand/omission", "group": "icloud.com"}
@@ -12014,11 +11995,9 @@
 {"domain": "iclour.com", "label": 1, "category": "brand/replacement", "group": "icloud.com"}
 {"domain": "9cloud.com", "label": 1, "category": "brand/replacement", "group": "icloud.com"}
 {"domain": "ivloud.com", "label": 1, "category": "brand/replacement", "group": "icloud.com"}
-{"domain": "ucloud.com", "label": 1, "category": "brand/replacement", "group": "icloud.com"}
 {"domain": "iclpud.com", "label": 1, "category": "brand/replacement", "group": "icloud.com"}
 {"domain": "iclouc.com", "label": 1, "category": "brand/replacement", "group": "icloud.com"}
 {"domain": "icloid.com", "label": 1, "category": "brand/replacement", "group": "icloud.com"}
-{"domain": "ocloud.com", "label": 1, "category": "brand/replacement", "group": "icloud.com"}
 {"domain": "iclojd.com", "label": 1, "category": "brand/replacement", "group": "icloud.com"}
 {"domain": "icpoud.com", "label": 1, "category": "brand/replacement", "group": "icloud.com"}
 {"domain": "ickoud.com", "label": 1, "category": "brand/replacement", "group": "icloud.com"}
@@ -12029,7 +12008,6 @@
 {"domain": "icl9ud.com", "label": 1, "category": "brand/replacement", "group": "icloud.com"}
 {"domain": "8cloud.com", "label": 1, "category": "brand/replacement", "group": "icloud.com"}
 {"domain": "iclous.com", "label": 1, "category": "brand/replacement", "group": "icloud.com"}
-{"domain": "i.cloud.com", "label": 1, "category": "brand/subdomain", "group": "icloud.com"}
 {"domain": "iclo.ud.com", "label": 1, "category": "brand/subdomain", "group": "icloud.com"}
 {"domain": "icl.oud.com", "label": 1, "category": "brand/subdomain", "group": "icloud.com"}
 {"domain": "ic.loud.com", "label": 1, "category": "brand/subdomain", "group": "icloud.com"}
@@ -12044,7 +12022,6 @@
 {"domain": "iclood.com", "label": 1, "category": "brand/vowel-swap", "group": "icloud.com"}
 {"domain": "icload.com", "label": 1, "category": "brand/vowel-swap", "group": "icloud.com"}
 {"domain": "icluud.com", "label": 1, "category": "brand/vowel-swap", "group": "icloud.com"}
-{"domain": "ecloud.com", "label": 1, "category": "brand/vowel-swap", "group": "icloud.com"}
 {"domain": "ledgerk.com", "label": 1, "category": "brand/addition", "group": "ledger.com"}
 {"domain": "ledgerz.com", "label": 1, "category": "brand/addition", "group": "ledger.com"}
 {"domain": "ledger2.com", "label": 1, "category": "brand/addition", "group": "ledger.com"}

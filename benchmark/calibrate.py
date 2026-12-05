@@ -50,9 +50,9 @@ PROFILES = {
                 "suspicious": {"max_fpr": 0.05}, "malicious": {"max_fpr": 0.02}},
     "browser": {"description": "End-user browser warnings: every alert interrupts a person, "
                                "so only strong look-alike evidence counts.",
-                "suspicious": {"max_fpr": 0.002}, "malicious": {"max_fpr": 0.0005}},
+                "suspicious": {"max_fpr": 0.002}, "malicious": {"max_fpr": 0.0002}},
 }
-FPR_GRID = (0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05)
+FPR_GRID = (0.0002, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05)
 L2 = 1.0
 SEVERITY_RANK = {"info": 0, "low": 1, "medium": 2, "high": 3, "critical": 4}
 
