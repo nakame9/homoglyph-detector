@@ -30,7 +30,7 @@ Brand DB: 1.1.0 thêm `amazon.co.jp`, `cloud.microsoft`; 1.2.0 thêm USPS, Ledge
 Đo trên **verdict thật của `analyze()`**, cho từng profile, tách riêng SUSPICIOUS+ và MALICIOUS, so với `main` trên cùng một tập host cố định (mẫu CrUX và OpenPhish lấy như `benchmark/real_world.py`, cộng `adversarial.jsonl` và tấn công của `dataset.jsonl`):
 
 - CrUX: **≤ 5 domain hợp lệ mới bị gắn cờ** (tính tuyệt đối), PR liệt kê từng domain.
-- **Không mất tấn công nào** đã phát hiện trước đó, trừ sửa nhãn đã review và có ghi lại.
+- **Không mất tấn công nào** đã phát hiện trước đó, trừ sửa nhãn đã review và có ghi lại. Đã ghi: 0.17, 24 hoán vị từ thường trong `NOT_LOOKALIKES` (`benchmark/build_dataset.py`).
 - Tập con mục tiêu của tính năng phải **tăng recall ≥ 1 điểm phần trăm**, và phải **đóng băng trước khi code** (ví dụ `benchmark/targets-v0.15.jsonl`, đo bằng `benchmark/targets.py`).
 
 ## 4. Kế hoạch 0.16 (chốt 05/12/2026)

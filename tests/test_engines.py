@@ -149,3 +149,12 @@ def test_brand_domain_in_userinfo_is_malicious_in_every_profile(row, name):
 def test_userinfo_floor_needs_an_unowned_destination(url):
     """P2: on another protected brand's host the finding is medium and the floor does not apply."""
     assert analyze(url, policy="browser").verdict != "MALICIOUS"
+
+
+def test_common_word_respelling_skips_plain_words_but_keeps_brand_typos():
+    from homoglyph_detector.engines.brand_engine import _common_word_respelling
+    for label, kw in (("cloud", "icloud"), ("xcloud", "icloud"), ("email", "gmail"), ("mail", "gmail")):
+        assert _common_word_respelling(label, kw), label
+    for label, kw in (("cicloud", "icloud"), ("iicloud", "icloud"), ("i-cloud", "icloud"), ("4cloud", "icloud"),
+                      ("g-mail", "gmail"), ("hicloud", "icloud")):
+        assert not _common_word_respelling(label, kw), label
