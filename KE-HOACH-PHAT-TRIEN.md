@@ -31,6 +31,7 @@ Brand DB: 1.1.0 thêm `amazon.co.jp`, `cloud.microsoft`; 1.2.0 thêm USPS, Ledge
 
 - CrUX: **≤ 5 domain hợp lệ mới bị gắn cờ** (tính tuyệt đối), PR liệt kê từng domain.
 - **Không mất tấn công nào** đã phát hiện trước đó, trừ sửa nhãn đã review và có ghi lại. Đã ghi: 0.17, 24 hoán vị từ thường trong `NOT_LOOKALIKES` (`benchmark/build_dataset.py`).
+- **Tập host cố định từ 0.17** (thay tập `10996ddb…` của 0.16): `python benchmark/gate.py hosts benchmark/.cache/gate-hosts-v0.17.json` dựng lại đúng file có SHA-256 `36a927782285f7bd…`: 41.620 CrUX, 47.232 OpenPhish (30.000 mẫu đều cộng mọi host trong phạm vi của Brand DB 1.3.1), 203 adversarial, 7.561 tấn công tổng hợp (96.608 host khác nhau). Verdict tham chiếu lấy từ `main` ở `21769e4`, lưu ở `benchmark/.cache/gate-verdicts-main-21769e4.json`. Mục hoãn "đổi sang 46.524 host OpenPhish (`cohorts.jsonl`)" được thay bằng tập này.
 - Tập con mục tiêu của tính năng phải **tăng recall ≥ 1 điểm phần trăm**, và phải **đóng băng trước khi code** (ví dụ `benchmark/targets-v0.15.jsonl`, đo bằng `benchmark/targets.py`).
 
 ## 4. Kế hoạch 0.16 (chốt 05/12/2026)
@@ -69,7 +70,7 @@ Chốt sau thảo luận Codex ↔ Claude, mỗi bên 5 lượt. **Gemini bị b
 - Báo nhầm của typosquat với từ thông dụng: 9 host báo nhầm ở profile `browser` trong `REAL_WORLD.md` (`*.cloud.sap`, `hicloud.com`, `xcloud.mn` khớp `icloud`; `email.it` khớp `gmail`; `eoffice.go.th` khớp `office`…). Chạy lại trên 0.16, đóng băng những ca tái hiện được, giữ `mazon.com`/`pple.com` làm ca đối chứng.
 - **Đã làm (0.17):** dùng random stream riêng cho từng domain trong `build_dataset.py`. Hiện một luồng ngẫu nhiên dùng chung, nên thêm brand sẽ lấy mẫu lại các brand khác (khi thêm 4 brand ở 1.2.0: 2.702 dòng cũ mất, 4.194 dòng mới). Đổi lại sẽ viết lại toàn bộ dataset một lần và cần cổng riêng.
 - Nghiên cứu xem thương hiệu nào chiếm phần lớn trong 93,2% host OpenPhish ngoài phạm vi, có rà soát nguồn trước khi xếp hạng, để chọn brand mới theo dữ liệu.
-- Đổi tập host mặc định sang tập 46.524 OpenPhish (`cohorts.jsonl`), so với baseline riêng của nó.
+- **Đã làm (0.17), theo cách khác:** đóng băng lại tập host của gate bằng `gate.py hosts` (47.232 host OpenPhish), thay vì dùng `cohorts.jsonl`, một file tạm từ 0.15 không có script trong repo. Xem mục 3.
 - **Đã làm (0.17):** xóa các nhánh đã merge.
 
 ### Tách riêng
