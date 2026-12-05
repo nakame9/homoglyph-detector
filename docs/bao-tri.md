@@ -37,9 +37,17 @@ homoglyph-detector --verify             # kiểm tra toàn vẹn dữ liệu đ�
    python benchmark/build_dataset.py
    python benchmark/calibrate.py
    ```
-4. Kiểm tra rồi commit `brands.json`, `MANIFEST.json`, `benchmark/dataset.jsonl`, `calibration.json`, `benchmark/RESULTS.md`:
+   `build_dataset.py` ghi `benchmark/dataset.meta.json` (SHA-256 của brand DB và dataset, commit OpenDNS đã ghim, phiên bản dnstwist). Test `test_benchmark_was_built_from_the_bundled_brand_db` báo lỗi khi `brands.json` đổi mà dataset chưa dựng lại.
+4. Kiểm tra rồi commit `brands.json`, `MANIFEST.json`, `benchmark/dataset.jsonl`, `benchmark/dataset.meta.json`, `calibration.json`, `benchmark/RESULTS.md`:
    ```bash
    pytest -q
+   ```
+
+5. Chạy cổng (mục 3 của `KE-HOACH-PHAT-TRIEN.md`) so với `main` trên cùng một tập host cố định:
+   ```bash
+   python benchmark/gate.py verdicts hosts.json new.json
+   python benchmark/gate.py verdicts hosts.json base.json --src ../main-checkout/src
+   python benchmark/gate.py compare base.json new.json
    ```
 
 Nếu chỉ cần bảo vệ thương hiệu cho **một tổ chức**, đừng sửa repo: viết một file JSON riêng và dùng `--brands` (xem [brand database](brand-database.md)).

@@ -15,6 +15,7 @@ domain on the same side of the train/test split. Domains are stored JSON-escaped
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 import sys
@@ -30,7 +31,10 @@ from homoglyph_detector.brands import load_brands  # noqa: E402
 from homoglyph_detector.engines import is_official  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "dataset.jsonl"
-OPENDNS = "https://raw.githubusercontent.com/opendns/public-domain-lists/master/opendns-top-domains.txt"
+META = OUT.with_name("dataset.meta.json")   # which brand DB and sources built OUT; tests/test_engines.py checks it
+BRANDS = Path(__file__).resolve().parents[1] / "src" / "homoglyph_detector" / "data" / "brands.json"
+OPENDNS_COMMIT = "59bc34f845b92900c19a64d6ea55896e054e976a"   # pinned: 'master' could change the benign rows
+OPENDNS = f"https://raw.githubusercontent.com/opendns/public-domain-lists/{OPENDNS_COMMIT}/opendns-top-domains.txt"
 SEED = 2026
 PER_FUZZER = 25          # dnstwist makes ~1,200 homoglyphs per domain: cap each fuzzer to balance categories
 MIN_LABEL = 4            # 'wa.me' permutations ('aa.me', 'wz.me') are mostly unrelated names, not look-alikes
@@ -125,6 +129,10 @@ def main() -> int:
         for row in rows:
             out.write(json.dumps(row, ensure_ascii=True) + "\n")
     positives = sum(r["label"] for r in rows)
+    meta = {"brands_sha256": hashlib.sha256(BRANDS.read_bytes()).hexdigest(),
+            "dataset_sha256": hashlib.sha256(OUT.read_bytes()).hexdigest(), "rows": len(rows),
+            "opendns_commit": OPENDNS_COMMIT, "dnstwist_version": dnstwist.__version__, "seed": SEED}
+    META.write_text(json.dumps(meta, indent=2) + "\n", "ascii", newline="\n")
     print(f"wrote {len(rows)} rows ({positives} attacks, {len(rows) - positives} benign) to {OUT}")
     return 0
 

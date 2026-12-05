@@ -59,6 +59,18 @@ def test_calibration_was_fitted_on_the_committed_benchmark():
     assert len(rows) == model["dataset"]["rows"] and all(json.loads(row)["label"] in (0, 1) for row in rows[:50])
 
 
+def test_benchmark_was_built_from_the_bundled_brand_db():
+    # The attacks are generated from the brand DB: changing brands.json and only refitting is not enough.
+    meta = json.loads((ROOT / "benchmark" / "dataset.meta.json").read_text("ascii"))
+    brands = ROOT / "src" / "homoglyph_detector" / "data" / "brands.json"
+    assert meta["brands_sha256"] == hashlib.sha256(brands.read_bytes()).hexdigest(), (
+        "brands.json changed since benchmark/dataset.jsonl was built: run python benchmark/build_dataset.py, "
+        "then python benchmark/calibrate.py")
+    dataset = ROOT / "benchmark" / "dataset.jsonl"
+    assert meta["dataset_sha256"] == hashlib.sha256(dataset.read_bytes()).hexdigest(), (
+        "benchmark/dataset.jsonl was edited by hand: rebuild it with python benchmark/build_dataset.py")
+
+
 def test_calibrated_quality_does_not_regress():
     metrics = calibration()["test_metrics"]
     assert metrics["roc_auc"] >= 0.9

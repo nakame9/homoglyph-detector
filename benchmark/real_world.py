@@ -4,7 +4,8 @@
     python benchmark/real_world.py            # needs network on first run; ~10 minutes on 2 cores
     python benchmark/real_world.py prepare-baseline --help   # offline, independently labeled URL export
 
-Writes benchmark/REAL_WORLD.md, benchmark/adversarial.jsonl and docs/img/reliability.svg.
+Writes benchmark/REAL_WORLD.md and docs/img/reliability.svg. Reads benchmark/adversarial.jsonl as a fixed fixture
+(203 variants); it is never regenerated.
 
 Data (downloaded into benchmark/.cache/, never committed):
   phishing  OpenPhish Community Feed, git history of github.com/openphish/public_feed pinned at
