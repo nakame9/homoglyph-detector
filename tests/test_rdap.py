@@ -21,6 +21,11 @@ def no_network(url):
     raise AssertionError(f"unexpected lookup {url}")
 
 
+@pytest.fixture(autouse=True)
+def fresh_lookup_budget(monkeypatch):
+    monkeypatch.setattr(rdap, "_lookups", 0)
+
+
 @pytest.fixture
 def cache(tmp_path):
     return tmp_path / "rdap.json"
@@ -92,3 +97,25 @@ def test_cli_without_rdap_never_looks_up(monkeypatch, capsys):
 def test_bundled_popular_list_and_bootstrap_are_sealed():
     assert "google.com" in rdap.popular() and len(rdap.popular()) > 5000
     assert rdap._servers()["com"].startswith("https://")
+
+
+def test_lookups_per_run_are_capped(cache):
+    for i in range(rdap.MAX_LOOKUPS):
+        assert domain_age(f"site{i}-example.com", now=NOW, fetch=lambda url: answer("2001-01-01"),
+                          cache_file=cache).status == "established"
+    age = domain_age("one-more-example.com", now=NOW, fetch=no_network, cache_file=cache)
+    assert age.status == "unknown" and "lookups per run" in age.reason
+    assert domain_age("site0-example.com", now=NOW, fetch=no_network, cache_file=cache).status == "established"
+
+
+def test_registry_rules_skip_nominet_and_never_cache_centralnic(cache):
+    assert rdap._servers()["jobs"].startswith("https://rdap.nominet.uk/")
+    age = domain_age("hiring-example.jobs", now=NOW, fetch=no_network, cache_file=cache)
+    assert age.status == "unknown" and "terms" in age.reason
+    sent = []
+    assert domain_age("shop-example.xyz", now=NOW, cache_file=cache,
+                      fetch=lambda url: sent.append(url) or answer("2026-12-02")).status == "new"
+    assert sent == ["https://rdap.centralnic.com/xyz/domain/shop-example.xyz"] and not cache.exists()
+    cache.write_text(json.dumps({"shop-example.xyz": {"registered": "1999-01-01", "checked": NOW.isoformat()}}), "utf-8")
+    assert domain_age("shop-example.xyz", now=NOW, cache_file=cache,
+                      fetch=lambda url: answer("2026-12-02")).status == "new"   # an old cache entry is not used either

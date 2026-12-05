@@ -67,10 +67,10 @@ Chốt sau thảo luận Codex ↔ Claude, mỗi bên 5 lượt. **Gemini bị b
 ### Hoãn sang 0.17
 
 - Báo nhầm của typosquat với từ thông dụng: 9 host báo nhầm ở profile `browser` trong `REAL_WORLD.md` (`*.cloud.sap`, `hicloud.com`, `xcloud.mn` khớp `icloud`; `email.it` khớp `gmail`; `eoffice.go.th` khớp `office`…). Chạy lại trên 0.16, đóng băng những ca tái hiện được, giữ `mazon.com`/`pple.com` làm ca đối chứng.
-- Dùng random stream riêng cho từng domain trong `build_dataset.py`. Hiện một luồng ngẫu nhiên dùng chung, nên thêm brand sẽ lấy mẫu lại các brand khác (khi thêm 4 brand ở 1.2.0: 2.702 dòng cũ mất, 4.194 dòng mới). Đổi lại sẽ viết lại toàn bộ dataset một lần và cần cổng riêng.
+- **Đã làm (0.17):** dùng random stream riêng cho từng domain trong `build_dataset.py`. Hiện một luồng ngẫu nhiên dùng chung, nên thêm brand sẽ lấy mẫu lại các brand khác (khi thêm 4 brand ở 1.2.0: 2.702 dòng cũ mất, 4.194 dòng mới). Đổi lại sẽ viết lại toàn bộ dataset một lần và cần cổng riêng.
 - **Đã làm (0.17, [benchmark/brand-candidates.md](benchmark/brand-candidates.md)):** nghiên cứu xem thương hiệu nào chiếm phần lớn trong 93,2% host OpenPhish ngoài phạm vi, có rà soát nguồn trước khi xếp hạng, để chọn brand mới theo dữ liệu.
 - Đổi tập host mặc định sang tập 46.524 OpenPhish (`cohorts.jsonl`), so với baseline riêng của nó.
-- Xóa các nhánh đã merge.
+- **Đã làm (0.17):** xóa các nhánh đã merge.
 
 ### Tách riêng
 
@@ -151,7 +151,7 @@ Thử thật với `google.com` trên `rdap.verisign.com` trả về `registrati
 | Phiên bản | Nội dung |
 |---|---|
 | **0.16** | Quy tắc sàn userinfo mở rộng, chỉ ở `browser`: đóng băng `paypal.net@`, `apple.co@`, `g00gle.com@`, `paypa1.com@` cùng ca đối chứng hợp lệ. Chạy cổng URL và cổng host. Sinh lại `REAL_WORLD.md`. Gắn tag. |
-| **0.17** | PyPI qua Trusted Publishing có attestation. Tài liệu tiếng Anh. README Install và `AGENTS.md`. `--eml` chỉ đọc header. PR riêng cho báo nhầm từ thông dụng. **Thiết kế nửa online**: danh sách trang phổ biến từ CrUX, client RDAP có cache và fixture offline, `--rdap` cho CLI, xử lý host thuê trên nền tảng, đo giới hạn tần suất. Viết `docs/data-sources.md` và chính sách riêng tư (chỉ gửi registrable domain). Bắt đầu lấy mẫu cho holdout có nhãn. |
+| **0.17** | PyPI qua Trusted Publishing có attestation. Tài liệu tiếng Anh. README Install và `AGENTS.md`. `--eml` chỉ đọc header. PR riêng cho báo nhầm từ thông dụng. **Thiết kế nửa online**: danh sách trang phổ biến từ CrUX, client RDAP có cache và fixture offline, `--rdap` cho CLI, xử lý host thuê trên nền tảng, đo giới hạn tần suất. Viết `docs/data-sources.md` và chính sách riêng tư (chỉ gửi registrable domain). Bắt đầu lấy mẫu cho holdout có nhãn (**đã làm**: `benchmark/holdout.py`, 2.000 + 2.000 host, chưa chấm, chưa rà nhãn). |
 | **0.18** | Thử Pyodide rồi chọn engine. CI kiểm tra khớp verdict. Chrome alpha (cài unpacked cho người thử): kiểm tra điều hướng có test race redirect, chuột phải và dán, tự kiểm tra trong popup, giao diện Việt/Anh. |
 | **0.19** | Chrome Web Store beta unlisted, gửi sớm vì review như bản công khai, URL đăng trong README. Smoke test trên Edge. Kiểm tra người gửi trong Gmail (bật nếu muốn). Thông báo domain mới qua RDAP cùng danh sách trang phổ biến, có công tắc offline hoàn toàn. Nút báo nhầm. |
 | **0.20 RC** | Gửi Edge Add-ons. Thử khả năng dùng: ≥ 8/10 người mới tự cài, tự kiểm tra một người gửi trên màn hình webmail thật, và hiểu đúng cả hai loại thông báo. Chấm holdout một lần theo ngưỡng đã đóng băng. Chạy lại 30 ngày. Ngân sách tốc độ trong extension. |
