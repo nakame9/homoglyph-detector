@@ -52,3 +52,64 @@ Các thương hiệu khác dưới 300 registrable domain: eBay, Spotify, Steam,
 4. **Chưa nên thêm** chỉ dựa trên số đếm: Netflix và Gemini (nhãn lẫn nhiễu), NDAX, iTrustCapital, BlockFi và Verizon (đã giảm mạnh).
 
 Thêm brand là thay đổi Brand DB, nên phải qua cổng chất lượng và kèm tập mục tiêu đóng băng trước khi code.
+
+## Kết quả: Brand DB 1.4.0
+
+Chủ dự án chọn thêm càng nhiều thương hiệu càng tốt trong giới hạn của cổng (05/12/2026). Tập mục tiêu được đóng băng trước khi sửa `brands.json` (`benchmark/brand_targets.py`, SHA-256 `ba1ba71bb48ba96a…`: 27.377 host OpenPhish chứa từ khóa mới mà không chứa từ khóa của Brand DB 1.3.1, cùng 4.468 host CrUX top 1M chứa từ khóa mới).
+
+**Đã thêm 30 thương hiệu.** Domain chính thức lấy từ trường "official website" (P856) trên Wikidata, trừ các dòng ghi khác:
+
+| Thương hiệu | Domain chính thức | Nguồn |
+|---|---|---|
+| Trezor | `trezor.io` | Wikidata Q102265616 |
+| Instagram | `instagram.com` | Q209330 |
+| Meta | `meta.com`, `meta.ai` | Q380, Q136002360 |
+| Netflix | `netflix.com` | Q907311 |
+| NDAX | `ndax.io` | chỉ có trang chủ của chính NDAX (không có mục Wikidata) |
+| KuCoin | `kucoin.com` | Q97572932 |
+| Robinhood | `robinhood.com` | Q18155123 |
+| TikTok | `tiktok.com` | Q48938223 |
+| iTrustCapital | `itrustcapital.com` | chỉ có trang chủ của chính iTrustCapital |
+| Uphold | `uphold.com` | Q22073141 |
+| BlockFi | `blockfi.com` | Q115245151 |
+| OpenSea | `opensea.io` | Q106650129 |
+| DANA | `dana.id` | Wikipedia tiếng Indonesia, bài "Dana (layanan pembayaran)" |
+| Gemini | `gemini.com` | Q22908594 |
+| Verizon | `verizon.com`, `verizonwireless.com`, `verizon.net` | Q467752, Q919641 |
+| Booking.com | `booking.com` | Q4035313 |
+| Roblox | `roblox.com` | Q692989 |
+| Xfinity | `xfinity.com` | Q5151002 |
+| MoonPay | `moonpay.com` | Q133814918 |
+| Spotify | `spotify.com` | Q689141 |
+| Steam | `steampowered.com`, `steamcommunity.com` | Q337535; `steamcommunity.com` đăng thông báo chính thức của Valve, được bài Wikipedia "Steam (service)" dẫn |
+| imToken | `token.im` | chỉ có trang chủ của chính imToken |
+| Airbnb | `airbnb.com`, `.co.uk`, `.fr`, `.ca`, `.it`, `.es`, `.com.br`, `.jp`, `.mx` | Q63327 |
+| Chase | `chase.com` | Q524629 |
+| Kraken | `kraken.com` | Q22906202 |
+| Crypto.com | `crypto.com` | Q105659003 |
+| Docusign | `docusign.com`, `docusign.net` | Q5287613 (`docusign.com`). `docusign.net`: chưa có nguồn độc lập; RDAP cho thấy cùng nhà đăng ký (MarkMonitor) và cùng bang đăng ký (CA) với `docusign.com` |
+| Yahoo | `yahoo.com`, `yahoo.co.jp` | Q37093; `yahoo.co.jp`: Yahoo! JAPAN (Wikidata Q113685306 ghi `news.yahoo.co.jp`) |
+| Adobe | `adobe.com` | Q11463 |
+| Telstra | `telstra.com.au` | Q721162 |
+
+Google có thêm `gemini.google`: TLD `.google` do Charleston Road Registry Inc. vận hành ([IANA](https://www.iana.org/domains/root/db/google.html)), như `cloud.microsoft` của Microsoft.
+
+**Không thêm** (có thể xét lại khi có nguồn hoặc cách khớp tốt hơn):
+- eBay, SMBC (Vpass), DHL: từ khóa ngắn nên gần như không bắt thêm host nào, lại gắn cờ trang quốc gia của chính hãng (`ebay.ch`, `dhl.pl`, `vpass.ne.jp`).
+- Binance, Allegro, Exodus: gắn cờ `binance.bh`, `binance.th`, `help.allegro.com`, `exodus.com.pl` trên CrUX, và không tìm được nguồn xác nhận chủ của các domain đó.
+- Netflix và Gemini được thêm dù nhãn của feed có nhiễu: nhiễu làm sai số đếm, không làm sai việc bảo vệ.
+
+**Cổng** (so với `main` `21769e4`, tập host `36a92778…`):
+
+| Tập | Profile | Trước | Sau |
+|---|---|---|---|
+| OpenPhish (47.232 host) | default, SUSPICIOUS+ | 15.581 | 17.152 |
+| OpenPhish | browser, SUSPICIOUS+ | 173 | 252 |
+| Tập mục tiêu (27.377 host) | default, SUSPICIOUS+ | 31 | 14.029 |
+| Tập mục tiêu | browser, SUSPICIOUS+ | 20 | 265 |
+| CrUX (41.620 host) | default, domain mới bị gắn cờ | | 5 |
+| CrUX | browser, domain mới bị gắn cờ | | 0 |
+
+Năm domain CrUX mới bị gắn cờ ở `default`: `elite-instagram.apkpure.co.in`, `gta-san-andreas-netflix.en.download.it`, `spotify.en.filerox.com`, `www.airbnb.co.nz`, `yahoo.mydashboard.oath.com`. Ngoại lệ đã được chủ dự án chấp nhận (9 tấn công tổng hợp sát ngưỡng, ROC-AUC đo trên thương hiệu có so khớp lỗi gõ) ghi ở mục 3 của `KE-HOACH-PHAT-TRIEN.md`.
+
+Trên toàn bộ 4.468 host CrUX chứa từ khóa mới (không chỉ mẫu của cổng), `default` gắn cờ 266 host, phần lớn là trang tải app, fan wiki và subdomain mang tên thương hiệu trên dịch vụ khác. `browser` chặn (MALICIOUS) 2 host: `spotifyy.ir` và `www.openseas.gr`.

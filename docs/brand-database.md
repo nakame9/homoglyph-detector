@@ -30,7 +30,13 @@ Danh sách thương hiệu cần bảo vệ là **dữ liệu, không phải cod
 | `brands[].whole_token_only` | không | đặt `true` cho từ khóa dễ xuất hiện tình cờ. Dùng token đầy đủ cho combosquat và giữ phép so skeleton trong engine brand |
 | `brands[].category`, `country` | không | thông tin phân loại |
 
-Database đi kèm (`src/homoglyph_detector/data/brands.json`, version 1.3.1) có 18 thương hiệu. Apple, PayPal, Microsoft, Google, Facebook, Amazon, WhatsApp, Dropbox, Ledger, Coinbase, MetaMask và Telegram có phạm vi toàn cầu. USPS thuộc Mỹ. Vietcombank, Techcombank, MoMo, Shopee và Zalo thuộc Việt Nam.
+Database đi kèm (`src/homoglyph_detector/data/brands.json`, version 1.4.0) có 48 thương hiệu.
+
+- **Toàn cầu:** Apple, PayPal, Microsoft, Google, Facebook, Instagram, Meta, Amazon, WhatsApp, Telegram, Dropbox, TikTok, Netflix, Spotify, Yahoo, Adobe, Docusign, Airbnb, Booking.com, Roblox, Steam.
+- **Crypto:** Ledger, Coinbase, MetaMask, Trezor, KuCoin, OpenSea, MoonPay, imToken, Kraken, Crypto.com, Uphold; Gemini, BlockFi, iTrustCapital (Mỹ), NDAX (Canada).
+- **Theo nước:** USPS, Robinhood, Verizon, Xfinity, Chase (Mỹ); Telstra (Úc); DANA (Indonesia); Vietcombank, Techcombank, MoMo, Shopee, Zalo (Việt Nam).
+
+Meta, Gemini, Booking.com, Chase, Kraken, Crypto.com, Uphold, DANA, TikTok, Roblox, Adobe và Telegram dùng `whole_token_only` vì tên là từ thường hoặc hay nằm trong tên trang tải app, fan wiki. Cách chọn và nguồn domain chính thức của từng thương hiệu mới: [benchmark/brand-candidates.md](../benchmark/brand-candidates.md#kết-quả-brand-db-140).
 
 ## Các lớp database
 

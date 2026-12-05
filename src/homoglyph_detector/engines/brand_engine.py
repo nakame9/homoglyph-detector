@@ -6,12 +6,12 @@ from ..unicode_data import confusable_type, domain_skeleton
 from ..visual import MAX_VISUAL_DISTANCE, visual_similarity
 from .base import MIN_FUZZY_LEN, EngineResult, is_official, resemblance_basis, typed
 
-# Brand keywords made of a short brand prefix and a plain word: 'i' + 'cloud', 'g' + 'mail'. A spelling edit that
+# Brand keywords made of a short brand prefix and a plain word: 'i' + 'cloud', 'g' + 'mail', 'ku' + 'coin'. A spelling edit that
 # replaces or drops that prefix with letters only ('cloud', 'xcloud', 'email') makes another ordinary word, not a
 # look-alike. The rule keeps every typo that still carries the prefix ('cicloud', 'g-mail'), a digit or separator
 # ('4cloud', 'i-cloud') or a visual change ('lcloud', 'qmail').
 # ponytail: reviewed from CrUX false positives (KE-HOACH-PHAT-TRIEN.md, 0.17); a curated word list if more appear.
-COMMON_WORD_CORES = frozenset({"cloud", "mail"})
+COMMON_WORD_CORES = frozenset({"cloud", "mail", "coin"})
 
 
 def _common_word_respelling(label: str, kw: str) -> bool:

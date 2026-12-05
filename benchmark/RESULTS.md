@@ -1,29 +1,29 @@
 # Kết quả benchmark
 
-Sinh tự động bởi `benchmark/calibrate.py` ngày 2026-12-05. Bộ dữ liệu: `benchmark/dataset.jsonl` (17626 dòng, 7561 tấn công), tạo bởi `benchmark/build_dataset.py`.
-Train 12093 / test 5533 dòng, tách theo domain gốc. **Mọi con số đều đo trên tập test.**
+Sinh tự động bởi `benchmark/calibrate.py` ngày 2026-12-05. Bộ dữ liệu: `benchmark/dataset.jsonl` (25887 dòng, 15822 tấn công), tạo bởi `benchmark/build_dataset.py`.
+Train 18370 / test 7517 dòng, tách theo domain gốc. **Mọi con số đều đo trên tập test.**
 
 ## Mô hình hợp nhất (fusion)
 
 | engine | trọng số |
 |---|---|
-| unicode | 15.8119 |
+| unicode | 13.6514 |
 | idna | 0.0 |
-| brand | 11.2955 |
-| combosquat | 6.8215 |
-| visual | 7.5811 |
-| *bias* | -1.5157 |
+| brand | 11.5574 |
+| combosquat | 6.9148 |
+| visual | 7.5366 |
+| *bias* | -1.6036 |
 
 ## Mô hình đã hiệu chỉnh so với luật mức độ nghiêm trọng
 
 | | precision | recall | F1 | tỷ lệ báo nhầm |
 |---|---|---|---|---|
-| đã hiệu chỉnh, p >= 0.5 (SUSPICIOUS trở lên) | 0.9786 | 0.8392 | 0.9036 | 0.014 |
-| đã hiệu chỉnh, p >= 0.9 (MALICIOUS) | 0.9977 | 0.5531 | 0.7117 | 0.001 |
-| luật mức độ, không hiệu chỉnh: SUSPICIOUS trở lên | 0.9766 | 0.7476 | 0.8469 | 0.0137 |
-| luật mức độ, không hiệu chỉnh: MALICIOUS | 1.0 | 0.0746 | 0.1388 | 0.0 |
+| đã hiệu chỉnh, p >= 0.5 (SUSPICIOUS trở lên) | 0.9864 | 0.7273 | 0.8372 | 0.014 |
+| đã hiệu chỉnh, p >= 0.9 (MALICIOUS) | 0.9986 | 0.4878 | 0.6554 | 0.001 |
+| luật mức độ, không hiệu chỉnh: SUSPICIOUS trở lên | 0.9854 | 0.662 | 0.792 | 0.0137 |
+| luật mức độ, không hiệu chỉnh: MALICIOUS | 1.0 | 0.065 | 0.1221 | 0.0 |
 
-ROC-AUC **0.9161**, Brier score 0.0756, sai số hiệu chỉnh kỳ vọng (ECE) 0.0587.
+ROC-AUC **0.86** (brands with typo matching: 0.9573), Brier score 0.1331, sai số hiệu chỉnh kỳ vọng (ECE) 0.086.
 
 ## Quy tắc visual-only
 
@@ -31,11 +31,11 @@ ROC-AUC **0.9161**, Brier score 0.0756, sai số hiệu chỉnh kỳ vọng (ECE
 
 | profile | recall MALICIOUS (không / có quy tắc) | FPR MALICIOUS (không / có) | tấn công bị hạ xuống SUSPICIOUS |
 |---|---|---|---|
-| default | 62,81% / 55,31% | 0,10% / 0,10% | 180 |
-| banking | 83,92% / 67,39% | 1,40% / 1,37% | 397 |
-| browser | 18,70% / 14,58% | 0,06% / 0,06% | 99 |
+| default | 55,10% / 48,78% | 0,10% / 0,10% | 277 |
+| banking | 72,77% / 59,84% | 1,40% / 1,37% | 567 |
+| browser | 15,92% / 12,34% | 0,06% / 0,06% | 157 |
 
-Các tấn công bị hạ (profile default) vẫn được gắn cờ SUSPICIOUS; theo loại: brand/homoglyph 174, brand/replacement 5, curated/combosquat 1.
+Các tấn công bị hạ (profile default) vẫn được gắn cờ SUSPICIOUS; theo loại: brand/homoglyph 269, brand/replacement 7, curated/combosquat 1.
 
 ## Hồ sơ rủi ro (risk profiles)
 
@@ -43,9 +43,9 @@ Ngưỡng chọn trên tập train theo mục tiêu tỷ lệ báo nhầm, đo l
 
 | profile | ngưỡng SUSPICIOUS | recall | báo nhầm / 10k | ngưỡng MALICIOUS | recall | báo nhầm / 10k |
 |---|---|---|---|---|---|---|
-| default | 0.5000 | 0.8392 | 140.0 | 0.9000 | 0.5531 | 10.0 |
-| banking | 0.3401 | 0.8392 | 140.0 | 0.3401 | 0.6739 | 137.0 |
-| browser | 0.8880 | 0.6281 | 10.0 | 0.9852 | 0.1458 | 6.0 |
+| default | 0.5000 | 0.7273 | 140.0 | 0.9000 | 0.4878 | 10.0 |
+| banking | 0.3217 | 0.7277 | 140.0 | 0.3217 | 0.5984 | 137.0 |
+| browser | 0.8701 | 0.5521 | 10.0 | 0.9851 | 0.1234 | 6.0 |
 
 ## Các điểm vận hành
 
@@ -53,9 +53,9 @@ Muốn tự đặt ngân sách báo nhầm: chọn một dòng (`--max-fpr`). C�
 
 | mục tiêu FPR tối đa (train) | ngưỡng | recall (test) | FPR (test) | báo nhầm / 10k (test) |
 |---|---|---|---|---|
-| 0.0002 | 0.9852 | 0.187 | 0.0006 | 6.0 |
-| 0.0005 | 0.8880 | 0.6281 | 0.001 | 10.0 |
-| 0.02 | 0.3401 | 0.8392 | 0.014 | 140.0 |
+| 0.0002 | 0.9851 | 0.1592 | 0.0006 | 6.0 |
+| 0.001 | 0.8701 | 0.5521 | 0.001 | 10.0 |
+| 0.02 | 0.3217 | 0.7277 | 0.014 | 140.0 |
 
 ## Golden corpus (10 nhóm test bắt buộc)
 
@@ -78,17 +78,17 @@ Muốn tự đặt ngân sách báo nhầm: chọn một dòng (`--max-fpr`). C�
 
 | profile | recall: golden tấn công | recall: benchmark test | FPR: golden đa ngôn ngữ | FPR: mẫu âm khó (test) | FPR: top 10k (test) |
 |---|---|---|---|---|---|
-| default | 100.0% (75/75) | 83.9% (2015/2401) | 0.0% (0/45) | 18.2% (4/22) | 1.3% (40/3110) |
-| banking | 100.0% (75/75) | 83.9% (2015/2401) | 0.0% (0/45) | 18.2% (4/22) | 1.3% (40/3110) |
-| browser | 90.7% (68/75) | 62.8% (1508/2401) | 0.0% (0/45) | 9.1% (2/22) | 0.0% (1/3110) |
+| default | 100.0% (75/75) | 72.7% (3189/4385) | 0.0% (0/45) | 13.6% (3/22) | 1.3% (41/3110) |
+| banking | 100.0% (75/75) | 72.8% (3191/4385) | 0.0% (0/45) | 13.6% (3/22) | 1.3% (41/3110) |
+| browser | 90.7% (68/75) | 55.2% (2421/4385) | 0.0% (0/45) | 9.1% (2/22) | 0.0% (1/3110) |
 
 ## Độ trễ phát hiện
 
-Đo trên 17626 domain của benchmark, Python 3.13.7 (AMD64), một luồng, gồm cả 5 engine; số liệu thay đổi theo máy.
+Đo trên 25887 domain của benchmark, Python 3.13.7 (AMD64), một luồng, gồm cả 5 engine; số liệu thay đổi theo máy.
 
 | p50 | p95 | p99 | lớn nhất | trung bình | thông lượng | lần gọi đầu (nạp dữ liệu) |
 |---|---|---|---|---|---|---|
-| 0.81 ms | 1.71 ms | 2.26 ms | 7.73 ms | 0.93 ms | 1073 domain/giây | 71 ms |
+| 1.13 ms | 1.51 ms | 1.89 ms | 5.79 ms | 1.10 ms | 909 domain/giây | 65 ms |
 
 ## Độ tin cậy của xác suất (reliability)
 
@@ -96,13 +96,12 @@ Xác suất dự đoán so với tỷ lệ tấn công thật trong từng kho�
 
 | khoảng dự đoán | số dòng | dự đoán trung bình | tỷ lệ tấn công thực tế |
 |---|---|---|---|
-| 0.1-0.2 | 3473 | 0.180 | 0.111 |
-| 0.3-0.4 | 1 | 0.319 | 1.000 |
-| 0.5-0.6 | 2 | 0.500 | 1.000 |
-| 0.6-0.7 | 1 | 0.681 | 1.000 |
-| 0.7-0.8 | 212 | 0.702 | 1.000 |
-| 0.8-0.9 | 333 | 0.869 | 0.877 |
-| 0.9-1.0 | 1511 | 0.987 | 0.998 |
+| 0.1-0.2 | 4281 | 0.167 | 0.279 |
+| 0.2-0.3 | 1 | 0.299 | 1.000 |
+| 0.4-0.5 | 2 | 0.476 | 1.000 |
+| 0.6-0.7 | 278 | 0.609 | 1.000 |
+| 0.8-0.9 | 536 | 0.864 | 0.924 |
+| 0.9-1.0 | 2419 | 0.987 | 0.999 |
 
 ## Phát hiện theo loại
 
@@ -110,27 +109,27 @@ Tỷ lệ bị gắn cờ SUSPICIOUS trở lên (p >= 0.5). Với tấn công đ
 
 | loại | nhãn | số dòng | bị gắn cờ |
 |---|---|---|---|
-| brand/addition | tấn công | 275 | 90.9% |
-| brand/bitsquatting | tấn công | 266 | 90.6% |
-| brand/cyrillic | tấn công | 3 | 100.0% |
-| brand/dictionary | tấn công | 275 | 85.1% |
-| brand/homoglyph | tấn công | 275 | 90.2% |
-| brand/hyphenation | tấn công | 72 | 90.3% |
-| brand/insertion | tấn công | 275 | 90.9% |
-| brand/omission | tấn công | 79 | 89.9% |
-| brand/plural | tấn công | 18 | 72.2% |
-| brand/repetition | tấn công | 46 | 84.8% |
-| brand/replacement | tấn công | 267 | 90.6% |
-| brand/subdomain | tấn công | 60 | 85.0% |
-| brand/transposition | tấn công | 66 | 89.4% |
-| brand/various | tấn công | 18 | 77.8% |
-| brand/vowel-swap | tấn công | 64 | 90.6% |
+| brand/addition | tấn công | 550 | 72.7% |
+| brand/bitsquatting | tấn công | 517 | 74.1% |
+| brand/cyrillic | tấn công | 5 | 80.0% |
+| brand/dictionary | tấn công | 550 | 71.3% |
+| brand/homoglyph | tấn công | 535 | 79.8% |
+| brand/hyphenation | tấn công | 136 | 78.7% |
+| brand/insertion | tấn công | 550 | 72.7% |
+| brand/omission | tấn công | 151 | 77.5% |
+| brand/plural | tấn công | 37 | 67.6% |
+| brand/repetition | tấn công | 81 | 75.3% |
+| brand/replacement | tấn công | 526 | 73.8% |
+| brand/subdomain | tấn công | 113 | 75.2% |
+| brand/transposition | tấn công | 127 | 78.0% |
+| brand/various | tấn công | 38 | 60.5% |
+| brand/vowel-swap | tấn công | 127 | 79.5% |
 | curated/combosquat | tấn công | 2 | 100.0% |
 | curated/hidden-overlay | tấn công | 1 | 100.0% |
 | curated/hosting | tấn công | 1 | 100.0% |
 | curated/invisible | tấn công | 1 | 100.0% |
 | curated/whole-script | tấn công | 1 | 100.0% |
-| hard-negative | hợp lệ | 22 | 18.2% |
+| hard-negative | hợp lệ | 22 | 13.6% |
 | top10k | hợp lệ | 3110 | 1.3% |
 | unprotected/cyrillic | tấn công | 1 | 0.0% |
 | unprotected/homoglyph | tấn công | 335 | 51.0% |
@@ -142,36 +141,36 @@ Báo nhầm (hợp lệ nhưng bị gắn cờ):
 - `hicloud.com` p=1.00 (top10k)
 - `youtuber.net` p=1.00 (hard-negative)
 - `shoplee.com` p=0.98 (hard-negative)
-- `google-analytics.com` p=0.87 (top10k)
-- `facebook.net` p=0.87 (top10k)
-- `google.com.tr` p=0.87 (top10k)
-- `images-amazon.com` p=0.87 (top10k)
-- `ssl-images-amazon.com` p=0.87 (top10k)
-- `google.ca` p=0.87 (top10k)
-- `amazon.co.uk` p=0.87 (top10k)
-- `amazon.in` p=0.87 (top10k)
-- `amazon.it` p=0.87 (top10k)
-- `amazon.cn` p=0.87 (top10k)
-- `amazon.com.au` p=0.87 (top10k)
-- `amazon.com.mx` p=0.87 (top10k)
+- `google-analytics.com` p=0.86 (top10k)
+- `facebook.net` p=0.86 (top10k)
+- `google.com.tr` p=0.86 (top10k)
+- `images-amazon.com` p=0.86 (top10k)
+- `ssl-images-amazon.com` p=0.86 (top10k)
+- `google.ca` p=0.86 (top10k)
+- `amazon.co.uk` p=0.86 (top10k)
+- `amazon.in` p=0.86 (top10k)
+- `amazon.it` p=0.86 (top10k)
+- `amazon.cn` p=0.86 (top10k)
+- `amazon.com.au` p=0.86 (top10k)
+- `amazon.com.mx` p=0.86 (top10k)
 
 Bỏ lọt (tấn công nhưng không bị gắn cờ):
 
-- `anazor.co.jp` p=0.18 (brand/homoglyph)
-- `annazor.co.jp` p=0.18 (brand/homoglyph)
-- `anazom.co.jp` p=0.18 (brand/homoglyph)
-- `amazeson.co.jp` p=0.18 (brand/plural)
-- `amazeson.com` p=0.18 (brand/plural)
-- `helpoffice.com` p=0.18 (brand/dictionary)
-- `account-office.com` p=0.18 (brand/dictionary)
-- `officesignin.com` p=0.18 (brand/dictionary)
-- `wallet-office.com` p=0.18 (brand/dictionary)
-- `help-office.com` p=0.18 (brand/dictionary)
-- `onlineoffice.com` p=0.18 (brand/dictionary)
-- `office-service.com` p=0.18 (brand/dictionary)
-- `appoffice.com` p=0.18 (brand/dictionary)
-- `officepay.com` p=0.18 (brand/dictionary)
-- `office-wallet.com` p=0.18 (brand/dictionary)
+- `airdrb.mx` p=0.17 (brand/homoglyph)
+- `xn--airblb-zwa.mx` p=0.17 (brand/homoglyph)
+- `xn--irlbnb-hta.mx` p=0.17 (brand/homoglyph)
+- `xn--ailbnb-qib.mx` p=0.17 (brand/homoglyph)
+- `anazor.co.jp` p=0.17 (brand/homoglyph)
+- `annazor.co.jp` p=0.17 (brand/homoglyph)
+- `anazom.co.jp` p=0.17 (brand/homoglyph)
+- `amazeson.co.jp` p=0.17 (brand/plural)
+- `amazeson.com` p=0.17 (brand/plural)
+- `bookingp.com` p=0.17 (brand/addition)
+- `bookingc.com` p=0.17 (brand/addition)
+- `bookingz.com` p=0.17 (brand/addition)
+- `bookingt.com` p=0.17 (brand/addition)
+- `bookingf.com` p=0.17 (brand/addition)
+- `booking5.com` p=0.17 (brand/addition)
 
 ## Lưu ý
 

@@ -14,7 +14,7 @@ Kế hoạch chung chốt giữa Claude và Codex (21/11/2026) sau khi review m�
 | 4 | thương hiệu 4 ký tự không được bảo vệ khỏi combosquat (`zalo-login.com`) | 0.15.0 |
 | 3 | lookalike thị giác ở subdomain bị bỏ qua (`paypai.example.org`) | 0.15.0 |
 
-Brand DB: 1.1.0 thêm `amazon.co.jp`, `cloud.microsoft`; 1.2.0 thêm USPS, Ledger, Coinbase, MetaMask; 1.3.0 thêm Telegram (chỉ khớp token nguyên); 1.3.1 thêm domain liên kết `t.me`, `telegram.me`, `telegram.dog`.
+Brand DB: 1.1.0 thêm `amazon.co.jp`, `cloud.microsoft`; 1.2.0 thêm USPS, Ledger, Coinbase, MetaMask; 1.3.0 thêm Telegram (chỉ khớp token nguyên); 1.3.1 thêm domain liên kết `t.me`, `telegram.me`, `telegram.dog`. 1.4.0 thêm 30 thương hiệu theo `benchmark/brand-candidates.md` (xem CHANGELOG).
 
 ## 2. Nguyên tắc chung
 
@@ -30,9 +30,10 @@ Brand DB: 1.1.0 thêm `amazon.co.jp`, `cloud.microsoft`; 1.2.0 thêm USPS, Ledge
 Đo trên **verdict thật của `analyze()`**, cho từng profile, tách riêng SUSPICIOUS+ và MALICIOUS, so với `main` trên cùng một tập host cố định (mẫu CrUX và OpenPhish lấy như `benchmark/real_world.py`, cộng `adversarial.jsonl` và tấn công của `dataset.jsonl`):
 
 - CrUX: **≤ 5 domain hợp lệ mới bị gắn cờ** (tính tuyệt đối), PR liệt kê từng domain.
-- **Không mất tấn công nào** đã phát hiện trước đó, trừ sửa nhãn đã review và có ghi lại. Đã ghi: 0.17, 24 hoán vị từ thường trong `NOT_LOOKALIKES` (`benchmark/build_dataset.py`).
+- **Không mất tấn công nào** đã phát hiện trước đó, trừ sửa nhãn đã review và có ghi lại. Đã ghi: 0.17, 24 hoán vị từ thường trong `NOT_LOOKALIKES` (`benchmark/build_dataset.py`). 0.18, Brand DB 1.4.0 (chủ dự án chấp nhận 05/12/2026): 6 tấn công tổng hợp Punycode chỉ có bằng chứng thị giác yếu (`xn--anazn-yua.com`, `xn--gglc-0qaa.com`, `xn--metansk-rgc.io`, `xn--mon-una.vn`, `xn--netamsk-t4a.com`, `xn--vieconbank-jyd.com.vn`) từ SUSPICIOUS về SAFE ở `default`: trên `main` chúng đạt đúng 0,5001, nên fit lại nào cũng có thể đổi; 3 host `xn--clu-*.microsoft` ở `browser` từ MALICIOUS về SUSPICIOUS (vẫn cảnh báo).
 - **Tập host cố định từ 0.17** (thay tập `10996ddb…` của 0.16): `python benchmark/gate.py hosts benchmark/.cache/gate-hosts-v0.17.json` dựng lại đúng file có SHA-256 `36a927782285f7bd…`: 41.620 CrUX, 47.232 OpenPhish (30.000 mẫu đều cộng mọi host trong phạm vi của Brand DB 1.3.1), 203 adversarial, 7.561 tấn công tổng hợp (96.608 host khác nhau). Verdict tham chiếu lấy từ `main` ở `21769e4`, lưu ở `benchmark/.cache/gate-verdicts-main-21769e4.json`. Mục hoãn "đổi sang 46.524 host OpenPhish (`cohorts.jsonl`)" được thay bằng tập này.
 - Tập con mục tiêu của tính năng phải **tăng recall ≥ 1 điểm phần trăm**, và phải **đóng băng trước khi code** (ví dụ `benchmark/targets-v0.15.jsonl`, đo bằng `benchmark/targets.py`).
+- **ROC-AUC và F1 tổng hợp** (`test_calibrated_quality_does_not_regress`): từ Brand DB 1.4.0 ngưỡng AUC ≥ 0,9 áp cho `roc_auc_typo_matched` và F1 ≥ 0,85 cho `at_suspicious_typo_matched`, tức bỏ các tấn công dnstwist của thương hiệu chỉ khớp token nguyên hoặc có từ khóa dưới 5 ký tự (công cụ cố ý không khớp lỗi gõ của các tên này). Chỉ số chung vẫn ghi trong `calibration.json` và `benchmark/RESULTS.md` (1.4.0: AUC 0,86, F1 0,8372; 1.3.1: AUC 0,9161).
 
 ## 4. Kế hoạch 0.16 (chốt 05/12/2026)
 
