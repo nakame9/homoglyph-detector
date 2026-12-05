@@ -78,7 +78,7 @@ report.to_integration_dict()    # bản lược cho tích hợp; report.to_dict(
 
 | Đo trên | Kết quả chính | Báo cáo |
 |---|---|---|
-| OpenPhish và 41.620 domain hợp lệ từ CrUX, Brand DB 1.2.0 | profile `default` gắn cờ 84,3% host trong nhóm có từ khóa thương hiệu và 5,8% trong mẫu phishing ngẫu nhiên | [benchmark/REAL_WORLD.md](benchmark/REAL_WORLD.md) |
+| OpenPhish và 41.620 domain hợp lệ từ CrUX, Brand DB 1.3.1 | profile `default` gắn cờ 80,9% host trong nhóm có từ khóa thương hiệu và 5,8% trong mẫu phishing ngẫu nhiên | [benchmark/REAL_WORLD.md](benchmark/REAL_WORLD.md) |
 | benchmark tổng hợp (dnstwist + OpenDNS), tập test | F1 93,8% và báo nhầm 1,6% ở p ≥ 0,5 | [benchmark/RESULTS.md](benchmark/RESULTS.md) |
 
 Quy tắc chọn nhóm thương hiệu dựa vào từ khóa trong host, gần với tín hiệu mà engine combosquat sử dụng. Tỷ lệ gắn cờ trên mẫu ngẫu nhiên thể hiện phạm vi phát hiện chung của công cụ tốt hơn.
