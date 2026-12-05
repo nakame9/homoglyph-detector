@@ -43,8 +43,9 @@ homoglyph-detector --verify             # kiểm tra toàn vẹn dữ liệu đ�
    pytest -q
    ```
 
-5. Chạy cổng (mục 3 của `KE-HOACH-PHAT-TRIEN.md`) so với `main` trên cùng một tập host cố định:
+5. Chạy cổng (mục 3 của `KE-HOACH-PHAT-TRIEN.md`) so với `main` trên cùng một tập host cố định. Dựng tập host một lần **trên `main`, trước khi đổi gì**: phần tấn công tổng hợp đọc từ `benchmark/dataset.jsonl` lúc dựng. Từ 0.17, file đúng có SHA-256 bắt đầu `36a927782285f7bd`; lệnh `hosts` in SHA ra để đối chiếu.
    ```bash
+   python benchmark/gate.py hosts hosts.json
    python benchmark/gate.py verdicts hosts.json new.json
    python benchmark/gate.py verdicts hosts.json base.json --src ../main-checkout/src
    python benchmark/gate.py compare base.json new.json
