@@ -13,7 +13,10 @@ labels: detection
 <!-- Nếu có ký tự ẩn / đặc biệt, ghi mã U+XXXX hoặc dán dạng xn-- thay vì ký tự thật -->
 
 **Kết quả**
-<!-- Dán output của: homoglyph-detector "<đầu vào>" --json -->
+<!-- Dán output của: homoglyph-detector --integration-json "<đầu vào>"
+     KHÔNG dán output của --json: báo cáo đầy đủ chứa nguyên đầu vào, có thể lộ đường dẫn, query, mật khẩu
+     trong URL hay địa chỉ email. Nếu cần thêm ngữ cảnh, thay phần riêng tư bằng giá trị giả
+     (ví dụ https://paypa1.com/login thay cho URL thật có token) và kiểm tra bản thay thế vẫn tái hiện lỗi. -->
 ```json
 ```
 

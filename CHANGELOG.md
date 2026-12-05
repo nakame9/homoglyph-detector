@@ -3,6 +3,16 @@
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Chưa phát hành]
+### Thêm
+- **Phát hành lên PyPI qua Trusted Publishing** (`.github/workflows/release.yml`). Đẩy tag `v*` sẽ build, kiểm tra tag khớp version, cài thử wheel và sdist trong môi trường sạch, rồi upload kèm attestation. Repo không lưu token. Cần thiết lập một lần: pending publisher trên pypi.org (workflow `release.yml`, environment `pypi`) và environment `pypi` trên GitHub.
+- `README.en.md` (dùng làm trang PyPI), `docs/integration-en.md` và `AGENTS.md`: trợ lý AI chỉ cần link GitHub là cài được, có bước kiểm tra offline (`--verify` ra mã 0, `xn--pypal-4ve.com` ra mã 2).
+
+### Thay đổi
+- Mẫu issue báo nhầm/bỏ lọt yêu cầu `--integration-json` thay cho `--json`, vì báo cáo đầy đủ chứa nguyên đầu vào (đường dẫn, query, mật khẩu trong URL).
+
+### Sửa
+- **CLI không còn crash khi output chuyển vào thiết bị NUL trên Windows** (`> nul`, `> /dev/null` trong Git Bash). Windows báo NUL là terminal nên stdout giữ bảng mã cũ (cp1252), và emoji trong báo cáo gây `UnicodeEncodeError`: mã thoát thành 1 thay vì 2. CI không bắt được vì job Windows đặt `PYTHONUTF8=1`.
+
 
 ## [0.16.0] - 2026-12-05
 ### Thêm
