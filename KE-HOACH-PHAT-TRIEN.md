@@ -68,7 +68,7 @@ Chốt sau thảo luận Codex ↔ Claude, mỗi bên 5 lượt. **Gemini bị b
 
 - Báo nhầm của typosquat với từ thông dụng: 9 host báo nhầm ở profile `browser` trong `REAL_WORLD.md` (`*.cloud.sap`, `hicloud.com`, `xcloud.mn` khớp `icloud`; `email.it` khớp `gmail`; `eoffice.go.th` khớp `office`…). Chạy lại trên 0.16, đóng băng những ca tái hiện được, giữ `mazon.com`/`pple.com` làm ca đối chứng.
 - Dùng random stream riêng cho từng domain trong `build_dataset.py`. Hiện một luồng ngẫu nhiên dùng chung, nên thêm brand sẽ lấy mẫu lại các brand khác (khi thêm 4 brand ở 1.2.0: 2.702 dòng cũ mất, 4.194 dòng mới). Đổi lại sẽ viết lại toàn bộ dataset một lần và cần cổng riêng.
-- Nghiên cứu xem thương hiệu nào chiếm phần lớn trong 93,2% host OpenPhish ngoài phạm vi, có rà soát nguồn trước khi xếp hạng, để chọn brand mới theo dữ liệu.
+- **Đã làm (0.17, [benchmark/brand-candidates.md](benchmark/brand-candidates.md)):** nghiên cứu xem thương hiệu nào chiếm phần lớn trong 93,2% host OpenPhish ngoài phạm vi, có rà soát nguồn trước khi xếp hạng, để chọn brand mới theo dữ liệu.
 - Đổi tập host mặc định sang tập 46.524 OpenPhish (`cohorts.jsonl`), so với baseline riêng của nó.
 - Xóa các nhánh đã merge.
 
