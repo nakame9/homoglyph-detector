@@ -4,6 +4,7 @@
 
 ## [Chưa phát hành]
 ### Thêm
+- **`--rdap`: tra ngày đăng ký cho domain ít người biết (nửa online).** Phần phát hiện vẫn offline. Chỉ khi bật `--rdap`, domain không có trong danh sách trang phổ biến (`data/popular-domains.list`, 8.340 registrable domain từ CrUX top 10.000) mới được tra qua RDAP, theo máy chủ trong IANA bootstrap đóng gói (`data/rdap-dns.json`). Chỉ gửi registrable domain. Domain đăng ký chưa tới 14 ngày được thông báo `NEW DOMAIN`, không đổi verdict hay mã thoát. Trang con trên nền tảng thuê (`*.github.io`, `*.pages.dev`) và TLD không có RDAP (`.vn`, `.io`) không bị tra. Kết quả có cache 7 ngày. Chi tiết và chính sách dữ liệu: [docs/data-sources.md](docs/data-sources.md).
 - **Phát hành qua GitHub Releases** (`.github/workflows/release.yml`). Khi đẩy tag `v*`, workflow kiểm tra tag khớp version, build, cài thử wheel và sdist trong môi trường sạch, ký chứng thực nguồn gốc build SLSA bằng [`actions/attest`](https://github.com/actions/attest), rồi tạo GitHub Release đính kèm các file cùng ghi chú lấy từ CHANGELOG. Không cần tài khoản ngoài GitHub hay token lưu trong repo. Gói không đưa lên PyPI. Cài bằng `pipx install "git+https://github.com/nakame9/homoglyph-detector@<tag>"` hoặc từ file wheel đính kèm.
 - `README.en.md`, `docs/integration-en.md` và `AGENTS.md`: trợ lý AI chỉ cần link GitHub là cài được, có bước kiểm tra offline (`--verify` ra mã 0, `xn--pypal-4ve.com` ra mã 2).
 

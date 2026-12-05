@@ -4,7 +4,7 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-Phát hiện tên miền, email, URL và tên hiển thị **giả mạo thương hiệu bằng ký tự trông giống nhau**: homoglyph Unicode (`pаypal.com` với `а` Cyrillic), ký tự ASCII trông giống (`5hopee.vn`, `rnicrosoft.com`), typosquat, combosquat, ký tự ẩn và ký tự đảo chiều. Chạy offline, chỉ cần 2 thư viện Python.
+Phát hiện tên miền, email, URL và tên hiển thị **giả mạo thương hiệu bằng ký tự trông giống nhau**: homoglyph Unicode (`pаypal.com` với `а` Cyrillic), ký tự ASCII trông giống (`5hopee.vn`, `rnicrosoft.com`), typosquat, combosquat, ký tự ẩn và ký tự đảo chiều. Chạy offline, chỉ cần 2 thư viện Python. Tùy chọn `--rdap` tra ngày đăng ký của domain ít người biết và chỉ gửi registrable domain ([nguồn dữ liệu và quyền riêng tư](docs/data-sources.md)).
 
 [English](README.en.md)
 
@@ -55,6 +55,7 @@ homoglyph-detector --integration-json -f domains.txt # JSON đã lược dữ li
 homoglyph-detector --eml message.eml                # người gửi trong email (From, Reply-To, Return-Path)
 homoglyph-detector --eml message.eml --eml-links --html > report.html   # thêm link trong thân thư
 homoglyph-detector x.com --profile banking           # hoặc --max-fpr 0.01,0.001; xem --profiles
+homoglyph-detector --rdap shop-example.com          # online: báo domain mới đăng ký trong 14 ngày
 homoglyph-detector x.com --base-rate 0.001           # thêm xác suất theo tỷ lệ tấn công của bạn
 homoglyph-detector x.vn --brands "org.json#sha256=<mã>"   # thêm brand database của tổ chức
 homoglyph-detector --verify                          # kiểm tra toàn vẹn dữ liệu đi kèm
@@ -113,4 +114,4 @@ Mọi thay đổi về phát hiện phải qua cổng chất lượng: không l�
 
 ## Giấy phép
 
-Code: [MIT](LICENSE). Các file dữ liệu Unicode trong `src/homoglyph_detector/data/` (mọi file `.txt`) thuộc © Unicode, Inc., phân phối theo [Unicode License v3](https://www.unicode.org/license.txt).
+Code: [MIT](LICENSE). Các file dữ liệu Unicode trong `src/homoglyph_detector/data/` (mọi file `.txt`) thuộc © Unicode, Inc., phân phối theo [Unicode License v3](https://www.unicode.org/license.txt). `popular-domains.list` lấy từ Chrome UX Report của Google, theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Chi tiết: [docs/data-sources.md](docs/data-sources.md).

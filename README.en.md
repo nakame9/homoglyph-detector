@@ -6,7 +6,7 @@
 
 [Tiếng Việt](https://github.com/nakame9/homoglyph-detector/blob/main/README.md)
 
-Detects domains, email addresses, URLs and display names that **impersonate a brand with look-alike characters**: Unicode homoglyphs (`pаypal.com` with a Cyrillic `а`), ASCII look-alikes (`5hopee.vn`, `rnicrosoft.com`), typosquats, combosquats, URL userinfo tricks (`https://paypal.com@evil.com/`), invisible and bidirectional characters. Runs offline and depends on two Python libraries.
+Detects domains, email addresses, URLs and display names that **impersonate a brand with look-alike characters**: Unicode homoglyphs (`pаypal.com` with a Cyrillic `а`), ASCII look-alikes (`5hopee.vn`, `rnicrosoft.com`), typosquats, combosquats, URL userinfo tricks (`https://paypal.com@evil.com/`), invisible and bidirectional characters. Runs offline and depends on two Python libraries. The optional `--rdap` looks up when a little-known domain was registered, sending only the registrable domain ([data sources and privacy](https://github.com/nakame9/homoglyph-detector/blob/main/docs/data-sources.md), in Vietnamese).
 
 ## Install
 
@@ -32,6 +32,7 @@ homoglyph-detector --integration-json -f domains.txt # redacted JSON, schema v1
 homoglyph-detector --eml message.eml                # an email's senders (From, Reply-To, Return-Path)
 homoglyph-detector --eml message.eml --eml-links --html > report.html   # plus the links in the body
 homoglyph-detector x.com --profile browser           # or default, banking, --max-fpr 0.01,0.001
+homoglyph-detector --rdap shop-example.com          # online: flag a domain registered in the last 14 days
 homoglyph-detector x.vn --brands "org.json#sha256=<hex>"   # add your organization's brands
 ```
 
@@ -68,4 +69,4 @@ report.to_integration_dict()    # redacted record for integrations; report.to_di
 
 ## License
 
-Code: [MIT](https://github.com/nakame9/homoglyph-detector/blob/main/LICENSE). The Unicode data files in `src/homoglyph_detector/data/` (every `.txt` file) are © Unicode, Inc., distributed under the [Unicode License v3](https://www.unicode.org/license.txt).
+Code: [MIT](https://github.com/nakame9/homoglyph-detector/blob/main/LICENSE). The Unicode data files in `src/homoglyph_detector/data/` (every `.txt` file) are © Unicode, Inc., distributed under the [Unicode License v3](https://www.unicode.org/license.txt). `popular-domains.list` is derived from Google's Chrome UX Report under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
