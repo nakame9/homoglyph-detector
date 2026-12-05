@@ -1,0 +1,9 @@
+{"issue": "userinfo-lookalike", "label": "attack", "input": "https://paypal.net@evil.com/"}
+{"issue": "userinfo-lookalike", "label": "attack", "input": "https://apple.co@evil.com/"}
+{"issue": "userinfo-lookalike", "label": "attack", "input": "https://g00gle.com@evil.com/"}
+{"issue": "userinfo-lookalike", "label": "attack", "input": "https://paypa1.com@evil.com/"}
+{"issue": "userinfo-lookalike", "label": "benign", "input": "https://paypa1.com@paypal.com/"}
+{"issue": "userinfo-lookalike", "label": "benign", "input": "https://g00gle.com@google.com/"}
+{"issue": "userinfo-lookalike", "label": "benign", "input": "https://mail.example.com@evil.com/"}
+{"issue": "userinfo-lookalike", "label": "benign", "input": "https://paypalmafia.com@evil.com/"}
+{"issue": "userinfo-lookalike", "label": "benign", "input": "https://support.mycompany.vn@evil.com/"}

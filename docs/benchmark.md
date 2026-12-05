@@ -75,8 +75,8 @@ Benchmark tổng hợp có giới hạn cơ bản: domain sinh bằng công cụ
 
 | Hạng mục | Dữ liệu | Kết quả chính |
 |---|---|---|
-| 1. Phishing thật | 271.231 host từ lịch sử [OpenPhish Community Feed](https://github.com/openphish/public_feed), 10/2024 → 11/2026 | Brand DB 1.2.0 và profile default gắn cờ 5,8% mẫu ngẫu nhiên và 84,3% nhóm có từ khóa thương hiệu |
-| 2. Domain hợp lệ quốc tế | 41.620 host từ [Chrome UX Report](https://github.com/zakird/crux-top-lists), gồm 1.678 IDN | FPR làm tròn theo khu vực từ 0,0% đến 0,3% với Brand DB 1.2.0 |
+| 1. Phishing thật | 271.231 host từ lịch sử [OpenPhish Community Feed](https://github.com/openphish/public_feed), 10/2024 → 11/2026 | Brand DB 1.3.1 và profile default gắn cờ 5,8% mẫu ngẫu nhiên và 80,9% nhóm có từ khóa thương hiệu |
+| 2. Domain hợp lệ quốc tế | 41.620 host từ [Chrome UX Report](https://github.com/zakird/crux-top-lists), gồm 1.678 IDN | FPR làm tròn theo khu vực từ 0,0% đến 0,3% với Brand DB 1.3.1 |
 | 3. Temporal validation | Fit trên phishing trước 01/05/2026, test trên phishing sau mốc | So sánh độ ổn định và calibration theo thời gian trong báo cáo đầy đủ |
 | 4. Adversarial | Leave-one-technique-out trên benchmark và 203 mẫu cố định từ 11 kỹ thuật | Báo cáo ghi recall từng kỹ thuật theo profile |
 | 5. Calibration | Brier, ECE, [reliability diagram](img/reliability.svg) | xem bên dưới |

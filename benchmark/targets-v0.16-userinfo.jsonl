@@ -1,0 +1,16 @@
+{"issue": "userinfo", "label": "attack", "input": "https://paypal.com@evil.com/login"}
+{"issue": "userinfo", "label": "attack", "input": "https://paypal.com\uff0f@evil.com/"}
+{"issue": "userinfo", "label": "attack", "input": "paypal.com@evil.com/login"}
+{"issue": "userinfo", "label": "attack", "input": "https://paypal.com:x@evil.com/"}
+{"issue": "userinfo", "label": "attack", "input": "https://paypal.com%2Flogin@evil.com/"}
+{"issue": "userinfo", "label": "attack", "input": "https://www.paypal.com@evil.com/"}
+{"issue": "userinfo", "label": "attack", "input": "https://accounts.google.com@login-check.net/"}
+{"issue": "userinfo", "label": "attack", "input": "https://t.me@evil.com/"}
+{"issue": "userinfo", "label": "attack", "input": "https://vietcombank.com.vn@vcb-verify.top/"}
+{"issue": "userinfo", "label": "attack", "input": "https://apple.com@icloud-verify.co/"}
+{"issue": "userinfo", "label": "benign", "input": "https://www.paypal.com@paypal.com/"}
+{"issue": "userinfo", "label": "benign", "input": "https://user:pass@evil.com/"}
+{"issue": "userinfo", "label": "benign", "input": "https://john.doe@evil.com/"}
+{"issue": "userinfo", "label": "benign", "input": "https://admin@apple.com/"}
+{"issue": "userinfo", "label": "benign", "input": "https://paypal@evil.com/"}
+{"issue": "userinfo", "label": "benign", "input": "https://paypal.com.evil.com@evil.com/"}

@@ -1,0 +1,8 @@
+{
+  "brands_sha256": "9755ba717c74a860735689946474928b714d03e1cc09acd8f2c28a1db7f159b2",
+  "dataset_sha256": "cd45832f30d484c8f4ad28c42ff02c06a62f81c07a1e31efda753adff05a09bb",
+  "rows": 17648,
+  "opendns_commit": "59bc34f845b92900c19a64d6ea55896e054e976a",
+  "dnstwist_version": "20250130",
+  "seed": 2026
+}

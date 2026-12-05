@@ -59,6 +59,18 @@ def test_calibration_was_fitted_on_the_committed_benchmark():
     assert len(rows) == model["dataset"]["rows"] and all(json.loads(row)["label"] in (0, 1) for row in rows[:50])
 
 
+def test_benchmark_was_built_from_the_bundled_brand_db():
+    # The attacks are generated from the brand DB: changing brands.json and only refitting is not enough.
+    meta = json.loads((ROOT / "benchmark" / "dataset.meta.json").read_text("ascii"))
+    brands = ROOT / "src" / "homoglyph_detector" / "data" / "brands.json"
+    assert meta["brands_sha256"] == hashlib.sha256(brands.read_bytes()).hexdigest(), (
+        "brands.json changed since benchmark/dataset.jsonl was built: run python benchmark/build_dataset.py, "
+        "then python benchmark/calibrate.py")
+    dataset = ROOT / "benchmark" / "dataset.jsonl"
+    assert meta["dataset_sha256"] == hashlib.sha256(dataset.read_bytes()).hexdigest(), (
+        "benchmark/dataset.jsonl was edited by hand: rebuild it with python benchmark/build_dataset.py")
+
+
 def test_calibrated_quality_does_not_regress():
     metrics = calibration()["test_metrics"]
     assert metrics["roc_auc"] >= 0.9
@@ -121,3 +133,19 @@ def test_p2_userinfo_brand_on_another_brands_official_host():
                                  "https://paypal.com/login@evil.com/", "https://paypal.com?x@evil.com/"])
 def test_ordinary_userinfo_is_not_flagged(url):
     assert _userinfo_findings(url) == [] and analyze(url).verdict == "SAFE"
+
+
+USERINFO_TARGETS = [json.loads(line) for name in ("userinfo", "userinfo-lookalike")
+                    for line in (ROOT / "benchmark" / f"targets-v0.16-{name}.jsonl").read_text("ascii").splitlines()]
+
+
+@pytest.mark.parametrize("row", USERINFO_TARGETS, ids=lambda r: r["input"])
+@pytest.mark.parametrize("name", ["default", "banking", "browser"])
+def test_brand_domain_in_userinfo_is_malicious_in_every_profile(row, name):
+    assert analyze(row["input"], policy=name).verdict == ("MALICIOUS" if row["label"] == "attack" else "SAFE")
+
+
+@pytest.mark.parametrize("url", ["https://paypal.com@apple.com/", "https://paypal.net@apple.com/"])
+def test_userinfo_floor_needs_an_unowned_destination(url):
+    """P2: on another protected brand's host the finding is medium and the floor does not apply."""
+    assert analyze(url, policy="browser").verdict != "MALICIOUS"

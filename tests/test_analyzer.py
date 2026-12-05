@@ -56,6 +56,7 @@ def test_flagged(raw, kind):
     "Nguy\u1ec5n V\u0103n A",          # Vietnamese name
     "\u6771\u4eac\u3068\u3046\u304d\u3087.jp",  # Han + Hiragana is normal Japanese
     "momo-sushi.com", "zalora.com", "momo.vn",   # short brand without a lure word, inside a word, official
+    "telegram.me", "telegram.dog", "t.me",       # Telegram's own deep-link domains (core.telegram.org/api/links)
     "models.example.org", "zal0.example.org",    # subdomains: an ordinary word; short keywords are not read there
 ])
 def test_safe(raw):
