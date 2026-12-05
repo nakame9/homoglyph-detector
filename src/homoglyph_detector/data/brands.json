@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "name": "homoglyph-detector default brands",
-  "version": "1.3.0",
-  "updated": "2026-12-01",
+  "version": "1.3.1",
+  "updated": "2026-12-02",
   "description": "Brands protected out of the box. Add your own with --brands or HOMOGLYPH_BRANDS (same format); bump 'version' on every change and run scripts/seal_data.py.",
   "brands": [
     {"id": "apple", "name": "Apple", "category": "technology", "country": "global", "domains": ["apple.com", "icloud.com"], "keywords": ["apple", "icloud"]},
@@ -22,6 +22,6 @@
     {"id": "ledger", "name": "Ledger", "category": "crypto", "country": "global", "domains": ["ledger.com"], "keywords": ["ledger"]},
     {"id": "coinbase", "name": "Coinbase", "category": "crypto", "country": "global", "domains": ["coinbase.com"], "keywords": ["coinbase"]},
     {"id": "metamask", "name": "MetaMask", "category": "crypto", "country": "global", "domains": ["metamask.com", "metamask.io"], "keywords": ["metamask"]},
-    {"id": "telegram", "name": "Telegram", "category": "messaging", "country": "global", "domains": ["telegram.org"], "keywords": ["telegram"], "whole_token_only": true}
+    {"id": "telegram", "name": "Telegram", "category": "messaging", "country": "global", "domains": ["telegram.org", "t.me", "telegram.me", "telegram.dog"], "keywords": ["telegram"], "whole_token_only": true}
   ]
 }

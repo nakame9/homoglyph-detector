@@ -30,7 +30,7 @@ Danh sách thương hiệu cần bảo vệ là **dữ liệu, không phải cod
 | `brands[].whole_token_only` | không | đặt `true` cho từ khóa dễ xuất hiện tình cờ. Dùng token đầy đủ cho combosquat và giữ phép so skeleton trong engine brand |
 | `brands[].category`, `country` | không | thông tin phân loại |
 
-Database đi kèm (`src/homoglyph_detector/data/brands.json`, version 1.3.0) có 18 thương hiệu. Apple, PayPal, Microsoft, Google, Facebook, Amazon, WhatsApp, Dropbox, Ledger, Coinbase, MetaMask và Telegram có phạm vi toàn cầu. USPS thuộc Mỹ. Vietcombank, Techcombank, MoMo, Shopee và Zalo thuộc Việt Nam.
+Database đi kèm (`src/homoglyph_detector/data/brands.json`, version 1.3.1) có 18 thương hiệu. Apple, PayPal, Microsoft, Google, Facebook, Amazon, WhatsApp, Dropbox, Ledger, Coinbase, MetaMask và Telegram có phạm vi toàn cầu. USPS thuộc Mỹ. Vietcombank, Techcombank, MoMo, Shopee và Zalo thuộc Việt Nam.
 
 ## Các lớp database
 
