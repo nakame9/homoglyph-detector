@@ -1,4 +1,4 @@
-"""Extract addresses and links from a local email without opening any URL."""
+"""Extract sender addresses (and, on request, links) from a local email without opening any URL."""
 import re
 from collections.abc import Iterator
 from email import policy
@@ -29,7 +29,9 @@ class _Links(HTMLParser):
                         self.targets.append(target)
 
 
-def read_eml(path: str) -> Iterator[str]:
+def read_eml(path: str, links: bool = False) -> Iterator[str]:
+    """Display names and addresses from From, Reply-To and Return-Path. The body is content: it is read only
+    with links=True, and then only for http(s) links in text/plain and text/html parts, never attachments."""
     with open(path, "rb") as stream:
         raw = stream.read(MAX_EML_BYTES + 1)
     if len(raw) > MAX_EML_BYTES:
@@ -44,6 +46,8 @@ def read_eml(path: str) -> Iterator[str]:
                     yield name
                 if address:
                     yield address
+        if not links:
+            return
 
         parts = [message]
         while parts:

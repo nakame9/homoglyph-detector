@@ -29,7 +29,8 @@ homoglyph-detector paypa1.com "user@pаypal.com" "https://аpple.com/login"   # 
 homoglyph-detector "5hopee Official"                 # display name
 homoglyph-detector -f domains.txt                    # one input per line ('-' = stdin)
 homoglyph-detector --integration-json -f domains.txt # redacted JSON, schema v1
-homoglyph-detector --eml message.eml --html > report.html
+homoglyph-detector --eml message.eml                # an email's senders (From, Reply-To, Return-Path)
+homoglyph-detector --eml message.eml --eml-links --html > report.html   # plus the links in the body
 homoglyph-detector x.com --profile browser           # or default, banking, --max-fpr 0.01,0.001
 homoglyph-detector x.vn --brands "org.json#sha256=<hex>"   # add your organization's brands
 ```

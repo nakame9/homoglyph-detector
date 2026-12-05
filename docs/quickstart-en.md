@@ -8,7 +8,7 @@ homoglyph-detector --integration-json https://example.org/
 homoglyph-detector --eml message.eml --html > report.html
 ```
 
-`--eml` reads addresses and display names from From, Reply-To and Return-Path, plus links in the plain-text and HTML body. It skips attachments and analyzes the extracted text locally. The message limit is 1 MiB and the CLI batch limits still apply. `--html` and `--integration-json` show redacted destinations and finding codes. Use either for reports that will be shared.
+`--eml` reads addresses and display names from From, Reply-To and Return-Path. It does not read the message body unless you add `--eml-links`, which also reads the http(s) links in the plain-text and HTML body. Attachments are always skipped, and everything is analyzed locally. The message limit is 1 MiB and the CLI batch limits still apply. `--html` and `--integration-json` show redacted destinations and finding codes. Use either for reports that will be shared.
 
 ```python
 from homoglyph_detector import analyze
