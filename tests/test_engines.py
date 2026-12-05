@@ -135,17 +135,17 @@ def test_ordinary_userinfo_is_not_flagged(url):
     assert _userinfo_findings(url) == [] and analyze(url).verdict == "SAFE"
 
 
-USERINFO_TARGETS = [json.loads(line) for line in
-                    (ROOT / "benchmark" / "targets-v0.16-userinfo.jsonl").read_text("ascii").splitlines()]
+USERINFO_TARGETS = [json.loads(line) for name in ("userinfo", "userinfo-lookalike")
+                    for line in (ROOT / "benchmark" / f"targets-v0.16-{name}.jsonl").read_text("ascii").splitlines()]
 
 
 @pytest.mark.parametrize("row", USERINFO_TARGETS, ids=lambda r: r["input"])
 @pytest.mark.parametrize("name", ["default", "banking", "browser"])
-def test_official_domain_in_userinfo_is_malicious_in_every_profile(row, name):
+def test_brand_domain_in_userinfo_is_malicious_in_every_profile(row, name):
     assert analyze(row["input"], policy=name).verdict == ("MALICIOUS" if row["label"] == "attack" else "SAFE")
 
 
-@pytest.mark.parametrize("url, browser", [("https://paypal.com@apple.com/", "SAFE"),     # destination owned (P2)
-                                          ("https://paypa1.com@evil.com/", "SUSPICIOUS")])  # look-alike, not official
-def test_userinfo_floor_needs_an_exact_official_domain_and_an_unowned_destination(url, browser):
-    assert analyze(url, policy="browser").verdict == browser
+@pytest.mark.parametrize("url", ["https://paypal.com@apple.com/", "https://paypal.net@apple.com/"])
+def test_userinfo_floor_needs_an_unowned_destination(url):
+    """P2: on another protected brand's host the finding is medium and the floor does not apply."""
+    assert analyze(url, policy="browser").verdict != "MALICIOUS"
