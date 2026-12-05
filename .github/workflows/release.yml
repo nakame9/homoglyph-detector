@@ -1,8 +1,8 @@
-# Publishes a tagged release to PyPI through Trusted Publishing (https://docs.pypi.org/trusted-publishers/).
-# The official action uploads PEP 740 attestations by default
-# (https://docs.pypi.org/attestations/producing-attestations/). No API token is stored in the repository.
-# One-time setup on pypi.org: add a (pending) publisher for this repository with workflow "release.yml"
-# and environment "pypi"; on GitHub, create the environment "pypi" (optionally with required reviewers).
+# Publishes a tagged release as a GitHub Release: the wheel and sdist are built, installed in clean
+# environments, given a signed SLSA build provenance attestation (https://github.com/actions/attest) and
+# attached to the release. No account outside GitHub and no stored token are needed.
+# Users install with: pipx install "git+https://github.com/nakame9/homoglyph-detector@<tag>"
+# Anyone can check a downloaded file with: gh attestation verify <file> --repo nakame9/homoglyph-detector
 name: Release
 on:
   push:
@@ -37,15 +37,28 @@ jobs:
           name: dist
           path: dist/
 
-  publish:
+  release:
     needs: build
     runs-on: ubuntu-latest
-    environment: pypi
     permissions:
-      id-token: write   # Trusted Publishing and attestation signing
+      contents: write            # create the GitHub Release
+      id-token: write            # sign the attestation (Sigstore)
+      attestations: write        # store the attestation
+      artifact-metadata: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: dist
           path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: actions/attest@v4
+        with:
+          subject-path: dist/*
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          awk -v h="## [$version]" 'index($0, h) == 1 {on=1; next} on && index($0, "## [") == 1 {exit} on' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "no CHANGELOG section for $version"; exit 1; }
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --title "homoglyph-detector ${GITHUB_REF_NAME#v}" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

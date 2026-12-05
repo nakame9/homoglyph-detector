@@ -1,9 +1,9 @@
 # Homoglyph Detector quickstart
 
-Install Python 3.10 or newer, then install the package (from PyPI from 0.17.0 on; see the [README](../README.en.md#install) for a GitHub install).
+Install Python 3.10 or newer, then install a tagged release from GitHub (see the [README](../README.en.md#install) for the wheel and its attestation).
 
 ```sh
-pipx install homoglyph-detector
+pipx install "git+https://github.com/nakame9/homoglyph-detector@v0.16.0"
 homoglyph-detector --integration-json https://example.org/
 homoglyph-detector --eml message.eml --html > report.html
 ```
@@ -30,7 +30,7 @@ The integration CLI returns an array in input order. The Python method returns o
 To authenticate bundled data, install the signing extra and supply the release signer's trusted Ed25519 public key and detached signature.
 
 ```sh
-pipx install 'homoglyph-detector[signing]'
+pipx install 'homoglyph-detector[signing] @ git+https://github.com/nakame9/homoglyph-detector@v0.16.0'
 homoglyph-detector --verify --manifest-public-key release-public.pem --manifest-signature MANIFEST.sig
 ```
 

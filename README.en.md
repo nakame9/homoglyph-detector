@@ -10,19 +10,15 @@ Detects domains, email addresses, URLs and display names that **impersonate a br
 
 ## Install
 
-Python 3.10 or newer.
+Python 3.10 or newer and [pipx](https://pipx.pypa.io/). Install a tagged release from GitHub (the newest tag is on the [releases page](https://github.com/nakame9/homoglyph-detector/releases)):
 
 ```sh
-pipx install homoglyph-detector      # or: python -m pip install homoglyph-detector
+pipx install "git+https://github.com/nakame9/homoglyph-detector@v0.16.0"
 homoglyph-detector --verify          # checks the bundled data; exit code 0
 homoglyph-detector xn--pypal-4ve.com # an offline detection test; exit code 2 (MALICIOUS)
 ```
 
-Releases are published to PyPI from 0.17.0 on. Until then, or to pin a tag:
-
-```sh
-pipx install "git+https://github.com/nakame9/homoglyph-detector@v0.16.0"
-```
+Without git, install the wheel attached to a release (from 0.17.0 on), for example `pipx install https://github.com/nakame9/homoglyph-detector/releases/download/v0.17.0/homoglyph_detector-0.17.0-py3-none-any.whl`. Each attached file carries a signed build provenance attestation: `gh attestation verify <file> --repo nakame9/homoglyph-detector`. The package is not on PyPI.
 
 An AI assistant given only this repository's link can follow [AGENTS.md](https://github.com/nakame9/homoglyph-detector/blob/main/AGENTS.md).
 

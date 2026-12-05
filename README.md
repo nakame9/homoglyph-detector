@@ -13,12 +13,12 @@ Phát hiện tên miền, email, URL và tên hiển thị **giả mạo thươn
 Cần Python 3.10 trở lên.
 
 ```bash
-pipx install homoglyph-detector     # hoặc: python -m pip install homoglyph-detector
+pipx install "git+https://github.com/nakame9/homoglyph-detector@v0.16.0"   # tag mới nhất: trang Releases
 homoglyph-detector --verify         # kiểm tra dữ liệu đi kèm, mã thoát 0
 homoglyph-detector "pаypal.com" 5hopee.vn
 ```
 
-Gói có trên PyPI từ bản 0.17.0. Trước đó, hoặc khi muốn ghim một tag: `pipx install "git+https://github.com/nakame9/homoglyph-detector@v0.16.0"`. Trợ lý AI chỉ cần link repo là cài được theo [AGENTS.md](AGENTS.md). Để phát triển: `git clone`, rồi `pip install -e ".[dev]"` (`.[bench]` để dựng lại benchmark).
+Gói không có trên PyPI. Máy không có `git` thì cài file wheel đính kèm mỗi GitHub Release (từ 0.17.0), mỗi file có chứng thực nguồn gốc build kiểm tra được bằng `gh attestation verify <file> --repo nakame9/homoglyph-detector`. Trợ lý AI chỉ cần link repo là cài được theo [AGENTS.md](AGENTS.md). Để phát triển: `git clone`, rồi `pip install -e ".[dev]"` (`.[bench]` để dựng lại benchmark).
 
 ```
 🚨 MALICIOUS  pаypal.com  [domain]

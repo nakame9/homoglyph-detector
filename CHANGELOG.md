@@ -4,8 +4,8 @@
 
 ## [Chưa phát hành]
 ### Thêm
-- **Phát hành lên PyPI qua Trusted Publishing** (`.github/workflows/release.yml`). Đẩy tag `v*` sẽ build, kiểm tra tag khớp version, cài thử wheel và sdist trong môi trường sạch, rồi upload kèm attestation. Repo không lưu token. Cần thiết lập một lần: pending publisher trên pypi.org (workflow `release.yml`, environment `pypi`) và environment `pypi` trên GitHub.
-- `README.en.md` (dùng làm trang PyPI), `docs/integration-en.md` và `AGENTS.md`: trợ lý AI chỉ cần link GitHub là cài được, có bước kiểm tra offline (`--verify` ra mã 0, `xn--pypal-4ve.com` ra mã 2).
+- **Phát hành qua GitHub Releases** (`.github/workflows/release.yml`). Khi đẩy tag `v*`, workflow kiểm tra tag khớp version, build, cài thử wheel và sdist trong môi trường sạch, ký chứng thực nguồn gốc build SLSA bằng [`actions/attest`](https://github.com/actions/attest), rồi tạo GitHub Release đính kèm các file cùng ghi chú lấy từ CHANGELOG. Không cần tài khoản ngoài GitHub hay token lưu trong repo. Gói không đưa lên PyPI. Cài bằng `pipx install "git+https://github.com/nakame9/homoglyph-detector@<tag>"` hoặc từ file wheel đính kèm.
+- `README.en.md`, `docs/integration-en.md` và `AGENTS.md`: trợ lý AI chỉ cần link GitHub là cài được, có bước kiểm tra offline (`--verify` ra mã 0, `xn--pypal-4ve.com` ra mã 2).
 
 ### Thay đổi
 - Mẫu issue báo nhầm/bỏ lọt yêu cầu `--integration-json` thay cho `--json`, vì báo cáo đầy đủ chứa nguyên đầu vào (đường dẫn, query, mật khẩu trong URL).
