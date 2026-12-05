@@ -17,6 +17,7 @@ from functools import cache
 from pathlib import Path
 from typing import Callable
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from publicsuffixlist import PublicSuffixList
@@ -31,6 +32,12 @@ TIMEOUT = 5
 MAX_RESPONSE = 1 << 20
 MAX_LOOKUPS = 20       # per process: registry terms forbid high-volume automated queries (docs/data-sources.md)
 _lookups = 0
+# What each registry's terms allow (docs/data-sources.md, read 2026-12-05); a server not listed is queried and cached.
+# ponytail: a hand-kept table by RDAP host; change a line when a registry answers the project's question.
+SERVER_RULES = {
+    "rdap.centralnic.com": "no-cache",   # notice: do not store or reproduce the data (asked them, waiting)
+    "rdap.nominet.uk": "skip",           # notice: no re-use of any part of the data without prior permission
+}
 
 Fetch = Callable[[str], dict]   # URL -> parsed RDAP JSON; raises LookupError for 'not found', OSError otherwise
 
@@ -110,11 +117,14 @@ def domain_age(host: str | None, *, now: datetime | None = None, fetch: Fetch | 
     server = _servers().get(domain.rsplit(".", 1)[-1])
     if server is None:
         return DomainAge(domain, "unknown", reason=f"no RDAP server for .{domain.rsplit('.', 1)[-1]}")
+    rule = SERVER_RULES.get(urlsplit(server).hostname or "")
+    if rule == "skip":
+        return DomainAge(domain, "unknown", reason="not looked up: the registry's terms do not allow re-using its data")
 
     now = now or datetime.now(timezone.utc)
     cache_file = cache_file or default_cache_file()
     try:
-        cached = json.loads(cache_file.read_text("utf-8"))
+        cached = {} if rule == "no-cache" else json.loads(cache_file.read_text("utf-8"))
     except (OSError, ValueError):
         cached = {}
     cached = cached if isinstance(cached, dict) else {}
@@ -135,7 +145,7 @@ def domain_age(host: str | None, *, now: datetime | None = None, fetch: Fetch | 
             return DomainAge(domain, "unknown", reason=str(error))
         except (OSError, ValueError) as error:   # offline, timeout, server error, bad JSON
             return DomainAge(domain, "unknown", reason=f"lookup failed: {error}")
-        if registered:
+        if registered and rule != "no-cache":
             cached[domain] = {"registered": registered, "checked": now.isoformat()}
             try:
                 cache_file.parent.mkdir(parents=True, exist_ok=True)

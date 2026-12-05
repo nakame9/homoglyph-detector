@@ -45,14 +45,29 @@ Kết quả tra được (có ngày đăng ký) lưu 7 ngày trong `rdap.json`, 
 | `.xyz` | CentralNic | Giới hạn 1.800 truy vấn / 15 phút cho mỗi dải IPv4 /24 hoặc IPv6 /48 ([hướng dẫn](https://centralnicregistry.com/policies/whois-guidance)). Thông báo trong RDAP còn ghi: chỉ dùng để xác định chủ sở hữu domain, không lưu hay sao chép dữ liệu. |
 | `.top` | ZDNS (BANGNING) | Cấm quy trình tự động khối lượng lớn và tổng hợp phần lớn cơ sở dữ liệu. |
 | `.dev`, `.app` | Google Registry | Chương trình thử nghiệm. Cấm quy trình tự động khối lượng lớn và tổng hợp phần lớn cơ sở dữ liệu; Google có thể lưu thông tin truy vấn. |
+| 451 TLD, ví dụ `.info`, `.ai`, `.academy`, `.bet` | Identity Digital | Cấm quy trình tự động khối lượng lớn. Truy vấn bị throttle, không nêu con số. Dữ liệu chỉ dùng cho mục đích thông tin ([chính sách](https://www.identity.digital/policies/rdds-access-policy)). Không nói gì về lưu dữ liệu. |
+| `.online`, `.site`, `.store`, `.tech`, `.click`, `.data`… | Tucows Registry (`rdap.radix.host`, `rdap.registry.click`, `rdap.mobile-registry.com`) | Cấm quy trình tự động khối lượng lớn; chỉ cho truy vấn từng lần. Không nói gì về lưu dữ liệu. Request thứ hai trong vài giây tới `rdap.registry.click` trả về nội dung không phải JSON. |
+| 81 TLD, ví dụ `.jobs`, `.free`, `.buy`, `.office`, `.microsoft` | Nominet | **Cấm trích, sao chép hoặc dùng lại toàn bộ hay một phần dữ liệu nếu không được chủ máy chủ cho phép trước.** Cấm quy trình tự động khối lượng lớn. Trang điều khoản trả HTTP 403; nội dung trên lấy từ `notices` trong phản hồi RDAP. |
+| 46 TLD, ví dụ `.shop`, `.sony`, `.honda` | GMO Registry | Trả **HTTP 429 (Too Many Requests) ngay request đầu tiên**. Chưa tìm thấy trang điều khoản RDAP. |
 
 Cách `--rdap` tuân theo:
 
 - Chỉ tra khi người dùng hỏi, tuần tự, mỗi domain một lần.
 - Tối đa 20 lượt tra mạng mỗi lần chạy (`MAX_LOOKUPS`). Domain sau đó báo "chưa tra". Kết quả trong cache không tính vào giới hạn này.
 - Không dùng để thu thập hay xuất lại dữ liệu registry. Chỉ dùng ngày đăng ký.
+- Quy tắc riêng theo máy chủ (`SERVER_RULES` trong `src/homoglyph_detector/rdap.py`):
 
-**Chủ dự án cần quyết:** điều khoản của CentralNic (`.xyz` và các TLD khác do CentralNic vận hành) cấm lưu dữ liệu và chỉ cho dùng để xác định chủ sở hữu domain. Cache 7 ngày và mục đích "tuổi domain" có thể không khớp. Có ba cách: bỏ cache cho máy chủ CentralNic, không tra các TLD đó, hoặc hỏi CentralNic.
+  | Máy chủ | Quy tắc | Người dùng thấy |
+  |---|---|---|
+  | `rdap.centralnic.com` | tra nhưng **không cache**, không dùng cache cũ | thông báo domain mới như thường |
+  | `rdap.nominet.uk` | **không tra** | "chưa xác định được ngày đăng ký" |
+  | còn lại, kể cả GMO | tra và cache 7 ngày; lỗi 429 tính là tra thất bại | như thường |
+
+  Khi một registry trả lời, chỉ cần sửa một dòng trong bảng.
+
+Bootstrap có 381 máy chủ cho 1.205 TLD. Bảng trên phủ các nhà vận hành lớn nhất; khoảng 370 máy chủ nhỏ (phần lớn 1–5 TLD, nhiều TLD thương hiệu) chưa đọc.
+
+**Chủ dự án đã chọn hỏi thẳng CentralNic (05/12/2026); chờ trả lời.** Điều khoản của Nominet còn chặt hơn (cấm dùng lại cả một phần dữ liệu nếu không xin phép trước). Gốc vấn đề: điều khoản của CentralNic (`.xyz` và các TLD khác do CentralNic vận hành) cấm lưu dữ liệu và chỉ cho dùng để xác định chủ sở hữu domain. Cache 7 ngày và mục đích "tuổi domain" có thể không khớp. Có ba cách: bỏ cache cho máy chủ CentralNic, không tra các TLD đó, hoặc hỏi CentralNic.
 
 ### Chưa kiểm tra
 

@@ -106,3 +106,16 @@ def test_lookups_per_run_are_capped(cache):
     age = domain_age("one-more-example.com", now=NOW, fetch=no_network, cache_file=cache)
     assert age.status == "unknown" and "lookups per run" in age.reason
     assert domain_age("site0-example.com", now=NOW, fetch=no_network, cache_file=cache).status == "established"
+
+
+def test_registry_rules_skip_nominet_and_never_cache_centralnic(cache):
+    assert rdap._servers()["jobs"].startswith("https://rdap.nominet.uk/")
+    age = domain_age("hiring-example.jobs", now=NOW, fetch=no_network, cache_file=cache)
+    assert age.status == "unknown" and "terms" in age.reason
+    sent = []
+    assert domain_age("shop-example.xyz", now=NOW, cache_file=cache,
+                      fetch=lambda url: sent.append(url) or answer("2026-12-02")).status == "new"
+    assert sent == ["https://rdap.centralnic.com/xyz/domain/shop-example.xyz"] and not cache.exists()
+    cache.write_text(json.dumps({"shop-example.xyz": {"registered": "1999-01-01", "checked": NOW.isoformat()}}), "utf-8")
+    assert domain_age("shop-example.xyz", now=NOW, cache_file=cache,
+                      fetch=lambda url: answer("2026-12-02")).status == "new"   # an old cache entry is not used either
