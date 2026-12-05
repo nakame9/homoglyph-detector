@@ -3,6 +3,8 @@
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Chưa phát hành]
+
+## [0.17.0] - 2026-12-05
 ### Thêm
 - **`--rdap`: tra ngày đăng ký cho domain ít người biết (nửa online).** Phần phát hiện vẫn offline. Chỉ khi bật `--rdap`, domain không có trong danh sách trang phổ biến (`data/popular-domains.list`, 8.340 registrable domain từ CrUX top 10.000) mới được tra qua RDAP, theo máy chủ trong IANA bootstrap đóng gói (`data/rdap-dns.json`). Chỉ gửi registrable domain. Domain đăng ký chưa tới 14 ngày được thông báo `NEW DOMAIN`, không đổi verdict hay mã thoát. Trang con trên nền tảng thuê (`*.github.io`, `*.pages.dev`) và TLD không có RDAP (`.vn`, `.io`) không bị tra. Kết quả có cache 7 ngày. Chi tiết và chính sách dữ liệu: [docs/data-sources.md](docs/data-sources.md).
 - `--rdap` tra mạng tối đa 20 lần mỗi lượt chạy, vì điều khoản của các registry (Verisign, PIR, CentralNic, ZDNS, Google Registry) cấm truy vấn tự động khối lượng lớn. Điều khoản và giới hạn từng máy chủ ghi trong `docs/data-sources.md`. Theo điều khoản: không cache kết quả từ CentralNic (cấm lưu dữ liệu), không tra máy chủ của Nominet (cấm dùng lại dữ liệu khi chưa xin phép).

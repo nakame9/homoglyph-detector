@@ -13,7 +13,7 @@ Phát hiện tên miền, email, URL và tên hiển thị **giả mạo thươn
 Cần Python 3.10 trở lên.
 
 ```bash
-pipx install "git+https://github.com/nakame9/homoglyph-detector@v0.16.0"   # tag mới nhất: trang Releases
+pipx install "git+https://github.com/nakame9/homoglyph-detector@v0.17.0"   # tag mới nhất: trang Releases
 homoglyph-detector --verify         # kiểm tra dữ liệu đi kèm, mã thoát 0
 homoglyph-detector "pаypal.com" 5hopee.vn
 ```

@@ -13,7 +13,7 @@ Detects domains, email addresses, URLs and display names that **impersonate a br
 Python 3.10 or newer and [pipx](https://pipx.pypa.io/). Install a tagged release from GitHub (the newest tag is on the [releases page](https://github.com/nakame9/homoglyph-detector/releases)):
 
 ```sh
-pipx install "git+https://github.com/nakame9/homoglyph-detector@v0.16.0"
+pipx install "git+https://github.com/nakame9/homoglyph-detector@v0.17.0"
 homoglyph-detector --verify          # checks the bundled data; exit code 0
 homoglyph-detector xn--pypal-4ve.com # an offline detection test; exit code 2 (MALICIOUS)
 ```
