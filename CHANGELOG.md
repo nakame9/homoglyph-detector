@@ -3,6 +3,8 @@
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Chưa phát hành]
+
+## [0.16.0] - 2026-12-05
 ### Thêm
 - Brand DB 1.3.0 thêm [Telegram](https://telegram.org/) với đối sánh theo token. Trên 302 host phishing Telegram đã cố định, profile default và banking gắn cờ thêm 9 host.
 - `--eml` đọc địa chỉ và liên kết từ email cục bộ. `--html` xuất báo cáo lô đã lược dữ liệu riêng tư.
