@@ -11,6 +11,7 @@
 ### Thay đổi
 - **`--eml` mặc định chỉ đọc người gửi** (From, Reply-To, Return-Path: tên hiển thị và địa chỉ), không đọc thân thư. Thêm `--eml-links` để đọc cả link http(s) trong phần text/plain và text/html như trước. Đúng nguyên tắc của lộ trình: công cụ không đọc nội dung, trừ khi người dùng yêu cầu rõ.
 - Mẫu issue báo nhầm/bỏ lọt yêu cầu `--integration-json` thay cho `--json`, vì báo cáo đầy đủ chứa nguyên đầu vào (đường dẫn, query, mật khẩu trong URL).
+- **Benchmark: mỗi domain gốc có luồng ngẫu nhiên riêng** (`domain_rng` trong `benchmark/build_dataset.py`). Thêm brand hay domain không còn lấy mẫu lại các brand khác. Dataset được viết lại một lần (3.548 dòng đổi). Calibration fit lại: ROC-AUC 0,9124 → 0,9161, ngưỡng browser 0,8898/0,9855 → 0,8880/0,9852. Cổng chất lượng: không verdict nào đổi trên 86.283 host.
 
 ### Sửa
 - **Bớt báo nhầm typosquat trên từ thông dụng.** Một từ khóa thương hiệu gồm tiền tố ngắn và một từ thường (`icloud` = `i` + `cloud`, `gmail` = `g` + `mail`) không còn bị coi là bị nhái khi lỗi chính tả chỉ thay hoặc bỏ tiền tố bằng chữ cái (`cloud.sap`, `xcloud.mn`, `email.it`). Các lỗi vẫn giữ tiền tố (`cicloud`), có chữ số hoặc dấu gạch (`4cloud`, `i-cloud`, `g-mail`) hay đổi về hình dạng (`lcloud`, `qmail`) vẫn bị bắt. Cổng chất lượng: bớt 5 domain hợp lệ CrUX bị gắn cờ, không mất phish thật hay mẫu adversarial nào; tập mục tiêu `benchmark/targets-v0.17-common-words.jsonl`.

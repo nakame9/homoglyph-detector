@@ -92,6 +92,11 @@ CURATED_ATTACKS = [
 ]
 
 
+def domain_rng(domain: str) -> random.Random:
+    """One random stream per source domain: adding a brand or a domain leaves the samples of the others unchanged."""
+    return random.Random(f"{SEED}:{domain}")
+
+
 def permutations(domain: str, fuzzers: set[str] | None, cap: int, rng: random.Random) -> list[tuple[str, str]]:
     fuzzer = dnstwist.Fuzzer(domain, dictionary=COMBO_WORDS)
     fuzzer.generate()
@@ -103,7 +108,6 @@ def permutations(domain: str, fuzzers: set[str] | None, cap: int, rng: random.Ra
 
 
 def main() -> int:
-    rng = random.Random(SEED)
     brands = load_brands()
     with urllib.request.urlopen(OPENDNS, timeout=60) as response:
         top = [d.strip().lower() for d in response.read().decode().splitlines() if d.strip()]
@@ -123,13 +127,14 @@ def main() -> int:
 
     official = sorted({d for b in brands for d in b["domains"] if len(registrable(d)[1]) >= MIN_LABEL})
     for domain in official:
-        for kind, d in permutations(domain, None, PER_FUZZER, rng):
+        for kind, d in permutations(domain, None, PER_FUZZER, domain_rng(domain)):
             if not is_official(d, brands) and d not in NOT_LOOKALIKES:
                 add(d, 1, f"brand/{kind}", domain)
     keywords = [kw for b in brands for kw in b["keywords"]]
     popular = [d for d in top if len(registrable(d)[1]) >= MIN_LABEL and not is_official(d, brands)
                and not any(kw in d for kw in keywords)][:UNPROTECTED]
     for domain in popular:
+        rng = domain_rng(domain)
         homoglyphs = [p for p in permutations(domain, {"homoglyph", "cyrillic"}, 1000, rng) if "xn--" in p[1]]
         for kind, d in rng.sample(homoglyphs, min(PER_UNPROTECTED, len(homoglyphs))):
             add(d, 1, f"unprotected/{kind}", domain)

@@ -1,29 +1,29 @@
 # Kết quả benchmark
 
-Sinh tự động bởi `benchmark/calibrate.py` ngày 2026-12-05. Bộ dữ liệu: `benchmark/dataset.jsonl` (17625 dòng, 7560 tấn công), tạo bởi `benchmark/build_dataset.py`.
-Train 12092 / test 5533 dòng, tách theo domain gốc. **Mọi con số đều đo trên tập test.**
+Sinh tự động bởi `benchmark/calibrate.py` ngày 2026-12-05. Bộ dữ liệu: `benchmark/dataset.jsonl` (17626 dòng, 7561 tấn công), tạo bởi `benchmark/build_dataset.py`.
+Train 12093 / test 5533 dòng, tách theo domain gốc. **Mọi con số đều đo trên tập test.**
 
 ## Mô hình hợp nhất (fusion)
 
 | engine | trọng số |
 |---|---|
-| unicode | 16.1254 |
+| unicode | 15.8119 |
 | idna | 0.0 |
-| brand | 11.3416 |
-| combosquat | 6.8664 |
-| visual | 7.7002 |
-| *bias* | -1.5359 |
+| brand | 11.2955 |
+| combosquat | 6.8215 |
+| visual | 7.5811 |
+| *bias* | -1.5157 |
 
 ## Mô hình đã hiệu chỉnh so với luật mức độ nghiêm trọng
 
 | | precision | recall | F1 | tỷ lệ báo nhầm |
 |---|---|---|---|---|
-| đã hiệu chỉnh, p >= 0.5 (SUSPICIOUS trở lên) | 0.9784 | 0.8317 | 0.8991 | 0.014 |
-| đã hiệu chỉnh, p >= 0.9 (MALICIOUS) | 0.9977 | 0.5506 | 0.7096 | 0.001 |
-| luật mức độ, không hiệu chỉnh: SUSPICIOUS trở lên | 0.9765 | 0.7426 | 0.8436 | 0.0137 |
-| luật mức độ, không hiệu chỉnh: MALICIOUS | 1.0 | 0.0708 | 0.1322 | 0.0 |
+| đã hiệu chỉnh, p >= 0.5 (SUSPICIOUS trở lên) | 0.9786 | 0.8392 | 0.9036 | 0.014 |
+| đã hiệu chỉnh, p >= 0.9 (MALICIOUS) | 0.9977 | 0.5531 | 0.7117 | 0.001 |
+| luật mức độ, không hiệu chỉnh: SUSPICIOUS trở lên | 0.9766 | 0.7476 | 0.8469 | 0.0137 |
+| luật mức độ, không hiệu chỉnh: MALICIOUS | 1.0 | 0.0746 | 0.1388 | 0.0 |
 
-ROC-AUC **0.9124**, Brier score 0.0773, sai số hiệu chỉnh kỳ vọng (ECE) 0.0534.
+ROC-AUC **0.9161**, Brier score 0.0756, sai số hiệu chỉnh kỳ vọng (ECE) 0.0587.
 
 ## Quy tắc visual-only
 
@@ -31,11 +31,11 @@ ROC-AUC **0.9124**, Brier score 0.0773, sai số hiệu chỉnh kỳ vọng (ECE
 
 | profile | recall MALICIOUS (không / có quy tắc) | FPR MALICIOUS (không / có) | tấn công bị hạ xuống SUSPICIOUS |
 |---|---|---|---|
-| default | 62,43% / 55,06% | 0,10% / 0,10% | 177 |
-| banking | 83,17% / 67,10% | 1,40% / 1,37% | 386 |
-| browser | 18,28% / 14,04% | 0,06% / 0,06% | 102 |
+| default | 62,81% / 55,31% | 0,10% / 0,10% | 180 |
+| banking | 83,92% / 67,39% | 1,40% / 1,37% | 397 |
+| browser | 18,70% / 14,58% | 0,06% / 0,06% | 99 |
 
-Các tấn công bị hạ (profile default) vẫn được gắn cờ SUSPICIOUS; theo loại: brand/homoglyph 171, brand/replacement 5, curated/combosquat 1.
+Các tấn công bị hạ (profile default) vẫn được gắn cờ SUSPICIOUS; theo loại: brand/homoglyph 174, brand/replacement 5, curated/combosquat 1.
 
 ## Hồ sơ rủi ro (risk profiles)
 
@@ -43,9 +43,9 @@ Ngưỡng chọn trên tập train theo mục tiêu tỷ lệ báo nhầm, đo l
 
 | profile | ngưỡng SUSPICIOUS | recall | báo nhầm / 10k | ngưỡng MALICIOUS | recall | báo nhầm / 10k |
 |---|---|---|---|---|---|---|
-| default | 0.5000 | 0.8317 | 140.0 | 0.9000 | 0.5506 | 10.0 |
-| banking | 0.3391 | 0.8317 | 140.0 | 0.3391 | 0.671 | 137.0 |
-| browser | 0.8898 | 0.6243 | 10.0 | 0.9855 | 0.1404 | 6.0 |
+| default | 0.5000 | 0.8392 | 140.0 | 0.9000 | 0.5531 | 10.0 |
+| banking | 0.3401 | 0.8392 | 140.0 | 0.3401 | 0.6739 | 137.0 |
+| browser | 0.8880 | 0.6281 | 10.0 | 0.9852 | 0.1458 | 6.0 |
 
 ## Các điểm vận hành
 
@@ -53,9 +53,9 @@ Muốn tự đặt ngân sách báo nhầm: chọn một dòng (`--max-fpr`). C�
 
 | mục tiêu FPR tối đa (train) | ngưỡng | recall (test) | FPR (test) | báo nhầm / 10k (test) |
 |---|---|---|---|---|
-| 0.0002 | 0.9855 | 0.1828 | 0.0006 | 6.0 |
-| 0.0005 | 0.8898 | 0.6243 | 0.001 | 10.0 |
-| 0.02 | 0.3391 | 0.8317 | 0.014 | 140.0 |
+| 0.0002 | 0.9852 | 0.187 | 0.0006 | 6.0 |
+| 0.0005 | 0.8880 | 0.6281 | 0.001 | 10.0 |
+| 0.02 | 0.3401 | 0.8392 | 0.014 | 140.0 |
 
 ## Golden corpus (10 nhóm test bắt buộc)
 
@@ -78,17 +78,17 @@ Muốn tự đặt ngân sách báo nhầm: chọn một dòng (`--max-fpr`). C�
 
 | profile | recall: golden tấn công | recall: benchmark test | FPR: golden đa ngôn ngữ | FPR: mẫu âm khó (test) | FPR: top 10k (test) |
 |---|---|---|---|---|---|
-| default | 100.0% (75/75) | 83.2% (1997/2401) | 0.0% (0/45) | 18.2% (4/22) | 1.3% (40/3110) |
-| banking | 100.0% (75/75) | 83.2% (1997/2401) | 0.0% (0/45) | 18.2% (4/22) | 1.3% (40/3110) |
-| browser | 90.7% (68/75) | 62.4% (1499/2401) | 0.0% (0/45) | 9.1% (2/22) | 0.0% (1/3110) |
+| default | 100.0% (75/75) | 83.9% (2015/2401) | 0.0% (0/45) | 18.2% (4/22) | 1.3% (40/3110) |
+| banking | 100.0% (75/75) | 83.9% (2015/2401) | 0.0% (0/45) | 18.2% (4/22) | 1.3% (40/3110) |
+| browser | 90.7% (68/75) | 62.8% (1508/2401) | 0.0% (0/45) | 9.1% (2/22) | 0.0% (1/3110) |
 
 ## Độ trễ phát hiện
 
-Đo trên 17625 domain của benchmark, Python 3.13.7 (AMD64), một luồng, gồm cả 5 engine; số liệu thay đổi theo máy.
+Đo trên 17626 domain của benchmark, Python 3.13.7 (AMD64), một luồng, gồm cả 5 engine; số liệu thay đổi theo máy.
 
 | p50 | p95 | p99 | lớn nhất | trung bình | thông lượng | lần gọi đầu (nạp dữ liệu) |
 |---|---|---|---|---|---|---|
-| 0.78 ms | 1.77 ms | 2.58 ms | 18.51 ms | 0.93 ms | 1070 domain/giây | 69 ms |
+| 0.81 ms | 1.71 ms | 2.26 ms | 7.73 ms | 0.93 ms | 1073 domain/giây | 71 ms |
 
 ## Độ tin cậy của xác suất (reliability)
 
@@ -96,13 +96,13 @@ Xác suất dự đoán so với tỷ lệ tấn công thật trong từng kho�
 
 | khoảng dự đoán | số dòng | dự đoán trung bình | tỷ lệ tấn công thực tế |
 |---|---|---|---|
-| 0.1-0.2 | 3491 | 0.177 | 0.115 |
-| 0.3-0.4 | 1 | 0.317 | 1.000 |
-| 0.5-0.6 | 3 | 0.501 | 1.000 |
-| 0.6-0.7 | 1 | 0.684 | 1.000 |
-| 0.7-0.8 | 201 | 0.707 | 1.000 |
-| 0.8-0.9 | 334 | 0.869 | 0.877 |
-| 0.9-1.0 | 1502 | 0.987 | 0.998 |
+| 0.1-0.2 | 3473 | 0.180 | 0.111 |
+| 0.3-0.4 | 1 | 0.319 | 1.000 |
+| 0.5-0.6 | 2 | 0.500 | 1.000 |
+| 0.6-0.7 | 1 | 0.681 | 1.000 |
+| 0.7-0.8 | 212 | 0.702 | 1.000 |
+| 0.8-0.9 | 333 | 0.869 | 0.877 |
+| 0.9-1.0 | 1511 | 0.987 | 0.998 |
 
 ## Phát hiện theo loại
 
@@ -113,8 +113,8 @@ Tỷ lệ bị gắn cờ SUSPICIOUS trở lên (p >= 0.5). Với tấn công đ
 | brand/addition | tấn công | 275 | 90.9% |
 | brand/bitsquatting | tấn công | 266 | 90.6% |
 | brand/cyrillic | tấn công | 3 | 100.0% |
-| brand/dictionary | tấn công | 275 | 84.7% |
-| brand/homoglyph | tấn công | 275 | 88.7% |
+| brand/dictionary | tấn công | 275 | 85.1% |
+| brand/homoglyph | tấn công | 275 | 90.2% |
 | brand/hyphenation | tấn công | 72 | 90.3% |
 | brand/insertion | tấn công | 275 | 90.9% |
 | brand/omission | tấn công | 79 | 89.9% |
@@ -132,7 +132,8 @@ Tỷ lệ bị gắn cờ SUSPICIOUS trở lên (p >= 0.5). Với tấn công đ
 | curated/whole-script | tấn công | 1 | 100.0% |
 | hard-negative | hợp lệ | 22 | 18.2% |
 | top10k | hợp lệ | 3110 | 1.3% |
-| unprotected/homoglyph | tấn công | 336 | 47.0% |
+| unprotected/cyrillic | tấn công | 1 | 0.0% |
+| unprotected/homoglyph | tấn công | 335 | 51.0% |
 
 ## Các lỗi khó nhất
 
@@ -156,21 +157,21 @@ Báo nhầm (hợp lệ nhưng bị gắn cờ):
 
 Bỏ lọt (tấn công nhưng không bị gắn cờ):
 
-- `annazor.co.jp` p=0.18 (brand/homoglyph)
 - `anazor.co.jp` p=0.18 (brand/homoglyph)
+- `annazor.co.jp` p=0.18 (brand/homoglyph)
 - `anazom.co.jp` p=0.18 (brand/homoglyph)
 - `amazeson.co.jp` p=0.18 (brand/plural)
 - `amazeson.com` p=0.18 (brand/plural)
-- `xn--gmi-jwa70l.com` p=0.18 (brand/homoglyph)
-- `officebilling.com` p=0.18 (brand/dictionary)
-- `recovery-office.com` p=0.18 (brand/dictionary)
-- `auth-office.com` p=0.18 (brand/dictionary)
-- `security-office.com` p=0.18 (brand/dictionary)
-- `office-help.com` p=0.18 (brand/dictionary)
-- `office-update.com` p=0.18 (brand/dictionary)
-- `alertoffice.com` p=0.18 (brand/dictionary)
-- `service-office.com` p=0.18 (brand/dictionary)
-- `office-pay.com` p=0.18 (brand/dictionary)
+- `helpoffice.com` p=0.18 (brand/dictionary)
+- `account-office.com` p=0.18 (brand/dictionary)
+- `officesignin.com` p=0.18 (brand/dictionary)
+- `wallet-office.com` p=0.18 (brand/dictionary)
+- `help-office.com` p=0.18 (brand/dictionary)
+- `onlineoffice.com` p=0.18 (brand/dictionary)
+- `office-service.com` p=0.18 (brand/dictionary)
+- `appoffice.com` p=0.18 (brand/dictionary)
+- `officepay.com` p=0.18 (brand/dictionary)
+- `office-wallet.com` p=0.18 (brand/dictionary)
 
 ## Lưu ý
 
