@@ -1,0 +1,20 @@
+{
+  "file": "benchmark/.cache/holdout-v1.jsonl",
+  "sha256": "a848b3ebeb92bbfa0492893ba204a05c6c0277ddaf1047d324a6fd9664efeffc",
+  "rows": 4000,
+  "phishing": 2000,
+  "benign": 2000,
+  "seed": 2027,
+  "openphish": {
+    "repo": "https://github.com/openphish/public_feed",
+    "after": "cd3df159544e349cb8cf070f595d5d7509b3d284",
+    "until": "7e8ec99d1b57ee6eb9189814d3bcad3615744503",
+    "new_hosts": 13709
+  },
+  "crux": {
+    "repo": "https://github.com/zakird/crux-top-lists",
+    "commit": "a67d0c8f09326df09739560bc43205b4f949f8e6"
+  },
+  "excluded_development_domains": 95553,
+  "scored": false
+}

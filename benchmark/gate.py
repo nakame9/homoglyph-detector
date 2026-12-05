@@ -31,9 +31,10 @@ def build_hosts() -> dict[str, list[str]]:
     sys.path.insert(0, str(ROOT / "benchmark"))
     import real_world as rw
     rng = random.Random(rw.SEED)
-    keywords = [k for b in rw.load_brands() for k in b["keywords"]]
+    keywords = [k for b in rw.load()[0] for k in b["keywords"]]
     phish_first, crux = rw.phishing_hosts(), rw.crux_hosts()
-    benign_pool = [h for h in dict.fromkeys(crux) if h not in set(phish_first)]
+    phish_set = set(phish_first)   # built once: inside the comprehension it was rebuilt for each of 1M hosts
+    benign_pool = [h for h in dict.fromkeys(crux) if h not in phish_set]
     benign = list(dict.fromkeys(rng.sample(benign_pool, rw.BENIGN_SAMPLE) + [h for h in benign_pool if "xn--" in h]))
     uniform = rng.sample(sorted(phish_first), rw.PHISH_SAMPLE)
     phish = list(dict.fromkeys(uniform + [h for h in phish_first if rw.in_scope(h, keywords)]))

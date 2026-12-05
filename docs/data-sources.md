@@ -34,7 +34,26 @@ Mọi phần phát hiện chạy offline với dữ liệu đóng gói trong `sr
 
 Kết quả tra được (có ngày đăng ký) lưu 7 ngày trong `rdap.json`, trong thư mục `homoglyph-detector` dưới `HOMOGLYPH_CACHE_DIR`, `%LOCALAPPDATA%`, `$XDG_CACHE_HOME` hoặc `~/.cache`. Tra thất bại thì không lưu. Xóa file này là xóa lịch sử tra.
 
+### Điều khoản và giới hạn tần suất (đọc ngày 05/12/2026)
+
+Đọc từ phần `notices` trong phản hồi RDAP thật (mỗi máy chủ một request) và trang điều khoản được dẫn tới. Không máy chủ nào trả header giới hạn tần suất.
+
+| TLD | Máy chủ | Điều khoản chính |
+|---|---|---|
+| `.com`, `.net` | Verisign | Cấm quy trình tự động khối lượng lớn. Không nêu con số giới hạn; Verisign có quyền hạn chế truy cập ([điều khoản](https://www.verisign.com/domain-names/registration-data-access-protocol/terms-service/index.xhtml)). |
+| `.org` | Public Interest Registry | Cấm quy trình tự động khối lượng lớn. Truy vấn bị throttle theo IP, không nêu con số. |
+| `.xyz` | CentralNic | Giới hạn 1.800 truy vấn / 15 phút cho mỗi dải IPv4 /24 hoặc IPv6 /48 ([hướng dẫn](https://centralnicregistry.com/policies/whois-guidance)). Thông báo trong RDAP còn ghi: chỉ dùng để xác định chủ sở hữu domain, không lưu hay sao chép dữ liệu. |
+| `.top` | ZDNS (BANGNING) | Cấm quy trình tự động khối lượng lớn và tổng hợp phần lớn cơ sở dữ liệu. |
+| `.dev`, `.app` | Google Registry | Chương trình thử nghiệm. Cấm quy trình tự động khối lượng lớn và tổng hợp phần lớn cơ sở dữ liệu; Google có thể lưu thông tin truy vấn. |
+
+Cách `--rdap` tuân theo:
+
+- Chỉ tra khi người dùng hỏi, tuần tự, mỗi domain một lần.
+- Tối đa 20 lượt tra mạng mỗi lần chạy (`MAX_LOOKUPS`). Domain sau đó báo "chưa tra". Kết quả trong cache không tính vào giới hạn này.
+- Không dùng để thu thập hay xuất lại dữ liệu registry. Chỉ dùng ngày đăng ký.
+
+**Chủ dự án cần quyết:** điều khoản của CentralNic (`.xyz` và các TLD khác do CentralNic vận hành) cấm lưu dữ liệu và chỉ cho dùng để xác định chủ sở hữu domain. Cache 7 ngày và mục đích "tuổi domain" có thể không khớp. Có ba cách: bỏ cache cho máy chủ CentralNic, không tra các TLD đó, hoặc hỏi CentralNic.
+
 ### Chưa kiểm tra
 
-- Giới hạn tần suất và điều khoản sử dụng của từng máy chủ RDAP (ví dụ `rdap.verisign.com` cho `.com`, `.net`) chưa đo, chưa đọc. CLI tra tuần tự, mỗi domain một lần trong một lượt chạy.
 - Ngưỡng 14 ngày là đề xuất trong lộ trình, chưa đo trên mẫu domain mới đăng ký.

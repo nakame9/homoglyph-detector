@@ -21,6 +21,11 @@ def no_network(url):
     raise AssertionError(f"unexpected lookup {url}")
 
 
+@pytest.fixture(autouse=True)
+def fresh_lookup_budget(monkeypatch):
+    monkeypatch.setattr(rdap, "_lookups", 0)
+
+
 @pytest.fixture
 def cache(tmp_path):
     return tmp_path / "rdap.json"
@@ -92,3 +97,12 @@ def test_cli_without_rdap_never_looks_up(monkeypatch, capsys):
 def test_bundled_popular_list_and_bootstrap_are_sealed():
     assert "google.com" in rdap.popular() and len(rdap.popular()) > 5000
     assert rdap._servers()["com"].startswith("https://")
+
+
+def test_lookups_per_run_are_capped(cache):
+    for i in range(rdap.MAX_LOOKUPS):
+        assert domain_age(f"site{i}-example.com", now=NOW, fetch=lambda url: answer("2001-01-01"),
+                          cache_file=cache).status == "established"
+    age = domain_age("one-more-example.com", now=NOW, fetch=no_network, cache_file=cache)
+    assert age.status == "unknown" and "lookups per run" in age.reason
+    assert domain_age("site0-example.com", now=NOW, fetch=no_network, cache_file=cache).status == "established"

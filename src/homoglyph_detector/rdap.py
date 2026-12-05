@@ -29,6 +29,8 @@ NEW_DAYS = 14          # proposal in the roadmap; to be measured before 1.0
 CACHE_DAYS = 7
 TIMEOUT = 5
 MAX_RESPONSE = 1 << 20
+MAX_LOOKUPS = 20       # per process: registry terms forbid high-volume automated queries (docs/data-sources.md)
+_lookups = 0
 
 Fetch = Callable[[str], dict]   # URL -> parsed RDAP JSON; raises LookupError for 'not found', OSError otherwise
 
@@ -123,6 +125,10 @@ def domain_age(host: str | None, *, now: datetime | None = None, fetch: Fetch | 
     except (KeyError, TypeError, ValueError):
         registered = None
     if registered is None:
+        global _lookups
+        if _lookups >= MAX_LOOKUPS:
+            return DomainAge(domain, "unknown", reason=f"not looked up: at most {MAX_LOOKUPS} lookups per run")
+        _lookups += 1
         try:
             registered = _registration((fetch or _fetch)(f"{server.rstrip('/')}/domain/{domain}"))
         except LookupError as error:
