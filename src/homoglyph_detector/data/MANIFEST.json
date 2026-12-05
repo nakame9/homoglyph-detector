@@ -45,6 +45,16 @@
       "sha256": "6ed3ee967c9dfdf6677d563c9985182fbc50a2efb7d6059cd57b2e2ce18f5b92",
       "version": "18.0.0",
       "bytes": 763128
+    },
+    "popular-domains.list": {
+      "sha256": "f67e7daa26b2e49fddc5dea1f91c0a4b71f5bddda3f0442d23d665a083162684",
+      "version": null,
+      "bytes": 111997
+    },
+    "rdap-dns.json": {
+      "sha256": "18cbb40fc575062599a4be8e1fdecd84717cf512cab3b31dfdc785023020926c",
+      "version": null,
+      "bytes": 71504
     }
   }
 }

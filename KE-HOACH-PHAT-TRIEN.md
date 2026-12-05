@@ -138,7 +138,8 @@ Thử thật với `google.com` trên `rdap.verisign.com` trả về `registrati
 - **Host thuê trên nền tảng** (`*.pages.dev`, `*.github.io`, `*.web.app`): registrable domain của nền tảng thì phổ biến và lâu năm, nhưng trang con là của người lạ.
   - Cần xác nhận cách `registrable()` xử lý phần private của PSL.
   - Tra RDAP cho trang con là vô nghĩa. Trang con trên nền tảng nên coi là "ít người biết", không tra tuổi.
-- **Giới hạn tần suất** của từng máy chủ RDAP: chưa kiểm tra.
+  - **Đã làm ở 0.17:** `registrable()` giữ phần private của PSL (`x.github.io`). `--rdap` so với PSL chỉ phần ICANN: khác nhau thì là trang con trên nền tảng, không tra.
+- **Giới hạn tần suất** của từng máy chủ RDAP: chưa kiểm tra. `--rdap` ở 0.17 tra tuần tự, mỗi domain một lần mỗi lượt, cache 7 ngày; đo thật để lại trước 0.19.
 - **Store review:** extension cần `host_permissions` tới các máy chủ RDAP. Chrome có thể soi kỹ quyền này. Có thể dùng optional permissions.
 - **Ngưỡng N ngày và cách đo thông báo:**
   - tỷ lệ lượt truy cập hợp lệ bị thông báo: cận trên 95% ≤ 1%, có báo cáo theo phiên;

@@ -30,7 +30,7 @@ The user may give you only this repository's link. Install the command-line tool
 
 4. Show the user how to check something: `homoglyph-detector "<domain, email address, URL or sender name>"`. Exit code 0 is SAFE, 1 SUSPICIOUS, 2 MALICIOUS.
 
-Do not change the bundled data or pass `--brands` files the user did not provide. The tool sends nothing over the network.
+Do not change the bundled data or pass `--brands` files the user did not provide. The tool sends nothing over the network unless the user asks for `--rdap`, which sends only the registrable domain of little-known sites to their registry's RDAP server.
 
 ## Working on the code
 

@@ -1,5 +1,5 @@
 """Command line: homoglyph-detector INPUT... [-f FILE] [--json] [--brands FILE[#sha256=HEX]]...
-                [--profile NAME | --max-fpr S,M] [--profiles] [--verify] [--version]"""
+                [--profile NAME | --max-fpr S,M] [--rdap] [--profiles] [--verify] [--version]"""
 from __future__ import annotations
 
 import argparse
@@ -88,6 +88,18 @@ def render(report: Report) -> str:
     return "\n".join(lines)
 
 
+def render_age(age) -> str:
+    """One line for --rdap: a notice next to the verdict, never part of it."""
+    if age.status == "new":
+        return (f"  🆕 NEW DOMAIN: {age.domain} was registered on {age.registered} ({age.age_days} days ago). "
+                "Not proof of a scam, but be careful with logins and payments.")
+    if age.status == "established":
+        return f"  domain age: {age.domain} registered on {age.registered} ({age.age_days} days ago)"
+    if age.status == "popular":
+        return f"  domain age: {age.domain} is a popular site (CrUX top 10,000), not looked up"
+    return f"  ℹ️  little-known site, registration date unknown: {visible(age.reason)}"
+
+
 def render_html(reports: list[Report]) -> str:
     rows = []
     for report in reports:
@@ -146,6 +158,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--manifest-public-key", metavar="PEM", help="trusted Ed25519 public key")
     parser.add_argument("--manifest-signature", metavar="FILE", help="detached Ed25519 signature of the manifest")
     parser.add_argument("--version", action="store_true", help="show versions of the tool and its data")
+    parser.add_argument("--rdap", action="store_true",
+                        help="online: look up when a little-known domain was registered (RDAP) and flag new ones; "
+                             "sends only the registrable domain, never for popular sites; the verdict is unchanged")
     args = parser.parse_args(argv)
     try:
         if isinstance(sys.stdout, TextIOWrapper):
@@ -274,13 +289,25 @@ def _run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                   f"add '#sha256={db.sha256}' to trust exactly this version", file=sys.stderr)
     if args.base_rate is not None and not 0 < args.base_rate < 1:
         parser.error("--base-rate must be strictly between 0 and 1")
+    if args.rdap and (args.integration_json or args.html):
+        parser.error("--rdap works with the text and --json outputs")
     reports = [analyze(item, brand_files, policy, args.base_rate) for item in inputs]
+    ages = {}
+    if args.rdap:
+        from .rdap import domain_age
+        for report in reports:
+            host = report.to_integration_dict()["host"]
+            if host and host not in ages:
+                ages[host] = domain_age(host)
+    hosts = [r.to_integration_dict()["host"] for r in reports]
     if args.integration_json:
         print(json_text([r.to_integration_dict() for r in reports]))
     elif args.json:
-        print(json_text([r.to_dict() for r in reports]))
+        print(json_text([{**r.to_dict(), **({"domain_age": ages[h].to_dict()} if h in ages else {})}
+                         for r, h in zip(reports, hosts)]))
     elif args.html:
         print(render_html(reports))
     else:
-        print("\n\n".join(render(r) for r in reports))
+        print("\n\n".join(render(r) + (f"\n{render_age(ages[h])}" if h in ages else "")
+                          for r, h in zip(reports, hosts)))
     return max(EXIT[r.verdict] for r in reports)
