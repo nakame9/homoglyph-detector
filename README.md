@@ -52,7 +52,8 @@ homoglyph-detector "5hopee Official"                 # tên hiển thị
 homoglyph-detector -f domains.txt                    # mỗi dòng một đầu vào ('-' = stdin)
 homoglyph-detector g00gle.com --json                 # báo cáo JSON đầy đủ
 homoglyph-detector --integration-json -f domains.txt # JSON đã lược dữ liệu nhạy cảm, schema v1
-homoglyph-detector --eml message.eml --html > report.html
+homoglyph-detector --eml message.eml                # người gửi trong email (From, Reply-To, Return-Path)
+homoglyph-detector --eml message.eml --eml-links --html > report.html   # thêm link trong thân thư
 homoglyph-detector x.com --profile banking           # hoặc --max-fpr 0.01,0.001; xem --profiles
 homoglyph-detector x.com --base-rate 0.001           # thêm xác suất theo tỷ lệ tấn công của bạn
 homoglyph-detector x.vn --brands "org.json#sha256=<mã>"   # thêm brand database của tổ chức

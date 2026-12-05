@@ -8,6 +8,7 @@
 - `README.en.md`, `docs/integration-en.md` và `AGENTS.md`: trợ lý AI chỉ cần link GitHub là cài được, có bước kiểm tra offline (`--verify` ra mã 0, `xn--pypal-4ve.com` ra mã 2).
 
 ### Thay đổi
+- **`--eml` mặc định chỉ đọc người gửi** (From, Reply-To, Return-Path: tên hiển thị và địa chỉ), không đọc thân thư. Thêm `--eml-links` để đọc cả link http(s) trong phần text/plain và text/html như trước. Đúng nguyên tắc của lộ trình: công cụ không đọc nội dung, trừ khi người dùng yêu cầu rõ.
 - Mẫu issue báo nhầm/bỏ lọt yêu cầu `--integration-json` thay cho `--json`, vì báo cáo đầy đủ chứa nguyên đầu vào (đường dẫn, query, mật khẩu trong URL).
 
 ### Sửa

@@ -121,7 +121,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("inputs", nargs="*", help="domains, emails, URLs or names")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("-f", "--file", help="read one input per line ('-' for stdin)")
-    source.add_argument("--eml", metavar="FILE", help="read addresses and links from a local .eml file")
+    source.add_argument("--eml", metavar="FILE", help="read sender addresses and names from a local .eml file")
+    parser.add_argument("--eml-links", action="store_true",
+                        help="with --eml, also read the http(s) links in the message body")
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true", help="print the complete JSON report instead of text")
     output.add_argument("--integration-json", action="store_true", help="print redacted integration JSON (schema v1)")
@@ -249,9 +251,11 @@ def _run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
             inputs.extend(islice(_file_inputs(stream, remaining), MAX_BATCH_INPUTS - len(inputs) + 1))
         if len(inputs) > MAX_BATCH_INPUTS:
             raise BatchLimitError(f"batch exceeds {MAX_BATCH_INPUTS} inputs; split the batch")
+    if args.eml_links and not args.eml:
+        parser.error("--eml-links needs --eml")
     if args.eml:
         seen = set(inputs)
-        for item in read_eml(args.eml):
+        for item in read_eml(args.eml, links=args.eml_links):
             if item in seen:
                 continue
             if len(inputs) >= MAX_BATCH_INPUTS:
