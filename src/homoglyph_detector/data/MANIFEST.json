@@ -37,9 +37,9 @@
       "bytes": 3210
     },
     "calibration.json": {
-      "sha256": "7b840ee090ea372503d079e4e296a0134247f947eb67278d035471d8b521a32c",
+      "sha256": "95dc1c1af8f042d02617de7d65d4ab83a7eb298057b410f517d2bfcda916bbcc",
       "version": null,
-      "bytes": 7697
+      "bytes": 7609
     },
     "confusables.txt": {
       "sha256": "6ed3ee967c9dfdf6677d563c9985182fbc50a2efb7d6059cd57b2e2ce18f5b92",
