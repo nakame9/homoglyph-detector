@@ -1,7 +1,7 @@
-"""Frozen target subsets for v0.15.0 (#3 subdomain look-alikes, #4 short-brand combosquat).
+"""Frozen target subsets: v0.15.0 (#3 subdomain look-alikes, #4 short-brand combosquat), v0.16.0 (userinfo floor).
 
 Measures analyze() verdicts, per profile. The gate in KE-HOACH-PHAT-TRIEN.md section 3 needs attack recall on each
-issue's subset to rise by >= 1 percentage point. benchmark/targets-v0.15.jsonl is frozen: do not edit it to make a
+issue's subset to rise by >= 1 percentage point. benchmark/targets-v*.jsonl are frozen: do not edit it to make a
 change pass; label fixes need review and a note in the PR.
 """
 from __future__ import annotations
@@ -11,13 +11,14 @@ from pathlib import Path
 
 from homoglyph_detector import analyze
 
-ROWS = [json.loads(line) for line in (Path(__file__).with_name("targets-v0.15.jsonl")).read_text("ascii").splitlines()]
+ROWS = [json.loads(line) for path in sorted(Path(__file__).parent.glob("targets-v*.jsonl"))
+        for line in path.read_text("ascii").splitlines()]
 
 
 def main() -> None:
     print("| issue | profile | attacks SUSPICIOUS+ | attacks MALICIOUS | benign flagged |")
     print("|---|---|---|---|---|")
-    for issue in sorted({r["issue"] for r in ROWS}):
+    for issue in sorted({r["issue"] for r in ROWS}, key=str):
         for name in ("default", "banking", "browser"):
             verdicts = [(r["label"], analyze(r["input"], policy=name).verdict) for r in ROWS if r["issue"] == issue]
             attacks = [v for label, v in verdicts if label == "attack"]

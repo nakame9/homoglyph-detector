@@ -11,9 +11,14 @@
 - CI kiểm tra wheel và sdist trên Linux, thêm CPython 3.14 và 3.15.
 
 ### Thay đổi
+- **Dựng lại benchmark tổng hợp cho Brand DB 1.3.1 và fit lại calibration.** Từ Brand DB 1.3.0 dataset chưa được dựng lại (vẫn từ 1.2.0). Nay có 17.648 dòng (7.583 tấn công, thêm tấn công Telegram). ROC-AUC trên tập test mới 0,9119 (trước 0,9477 trên tập cũ, hai tập khác nhau nên không so trực tiếp). Ngưỡng MALICIOUS của `browser` đổi từ 0,9816 sang 0,9845. Cổng so với `9da8e5e` trên 86.283 host cố định: không mất phát hiện, không thêm báo nhầm CrUX.
+- **URL có domain chính thức trước `@` luôn là MALICIOUS.** Sau khi fit lại, `https://paypal.com@evil.com/` chỉ còn 0,9813, dưới ngưỡng `browser`. Nay khi userinfo là đúng một host chính thức của thương hiệu được bảo vệ và đích không thuộc thương hiệu được bảo vệ nào, verdict là MALICIOUS ở mọi profile (tập kiểm tra đóng băng `benchmark/targets-v0.16-userinfo.jsonl`: 10/10 tấn công, 0/6 hợp lệ bị gắn cờ). Ca look-alike như `https://paypa1.com@evil.com/` không thuộc quy tắc này và giảm từ MALICIOUS xuống SUSPICIOUS ở `browser`.
+- `benchmark/build_dataset.py` ghim danh sách OpenDNS theo commit và ghi `benchmark/dataset.meta.json`. Test báo lỗi khi `brands.json` đổi mà benchmark chưa dựng lại.
+- `benchmark/gate.py` chạy cổng chất lượng: đóng băng tập host, ghi verdict của từng checkout, so sánh và fail khi mất phát hiện ở bất kỳ profile nào.
 - Báo cáo web thật đo lại Brand DB 1.2.0 trên các nguồn đã ghim và bộ mẫu adversarial cố định.
 
 ### Sửa
+- **Brand DB 1.3.1: domain liên kết của Telegram không còn bị báo là giả mạo.** `telegram.me` và `telegram.dog` từng ra SUSPICIOUS (`brand_unofficial`) vì Brand DB 1.3.0 chỉ khai báo `telegram.org`. Nay thêm `t.me`, `telegram.me`, `telegram.dog`, theo [đặc tả deep link của Telegram](https://core.telegram.org/api/links). Cổng web thật không đổi verdict nào.
 - Bổ sung bằng chứng thị giác từ chữ số trong token tên miền. Số ca được gắn cờ trong nhóm mục tiêu tăng từ 9/19 lên 15/19 trên cả ba profile.
 - Sửa báo nhầm trên hai host hợp lệ đã rà soát. Trong lần so sánh với v0.15.0, không phát sinh báo nhầm trên 41.620 host CrUX và không mất phát hiện ở cả hai ngưỡng trên các tập OpenPhish, tổng hợp và adversarial.
 
@@ -32,7 +37,6 @@
 - **Lookalike thị giác ở subdomain không còn bị bỏ qua.** `paypai.example.org`, `clropbox.example.org` từng ra SAFE vì engine visual chỉ đọc nhãn của domain đăng ký. Nay đọc cả nhãn subdomain (chỉ với từ khóa từ 5 ký tự, chỉ trên domain không chính thức). Cổng web thật: 0 domain CrUX mới bị gắn cờ, không mất tấn công; thêm 5 host phishing thật bị bắt ở profile default (13 ở browser).
 ### Thay đổi
 - **`skeleton()` nay đúng transform UTS #39: phân biệt hoa/thường và idempotent.** Trước đây hàm hạ chữ thường ở cuối, nên `skeleton("M")` là `"m"` còn `skeleton("m")` là `"rn"`, và gọi hai lần cho kết quả khác. Nay `skeleton("M") == "M"`. Ai cần so sánh không phân biệt hoa/thường như trước thì dùng hàm mới `domain_skeleton()`.
-### Thêm
 - **`domain_skeleton()`**: lặp `skeleton()` rồi hạ chữ thường đến khi không đổi. Giữ các va chạm người đọc tên miền thấy (`0`/`o`, `1`/`l`, `I`/`l`, `M`/`rn`), luôn chữ thường và idempotent. Mọi engine và trường `skeleton` của báo cáo dùng hàm này. Calibration và golden corpus không đổi. Có cache giới hạn 4096 mục, nên phân tích nhanh hơn khoảng 35% trên máy đo (0,97 → 0,63 ms/domain).
 
 ## [0.14.0] - 2026-11-30

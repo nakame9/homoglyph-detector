@@ -133,3 +133,19 @@ def test_p2_userinfo_brand_on_another_brands_official_host():
                                  "https://paypal.com/login@evil.com/", "https://paypal.com?x@evil.com/"])
 def test_ordinary_userinfo_is_not_flagged(url):
     assert _userinfo_findings(url) == [] and analyze(url).verdict == "SAFE"
+
+
+USERINFO_TARGETS = [json.loads(line) for line in
+                    (ROOT / "benchmark" / "targets-v0.16-userinfo.jsonl").read_text("ascii").splitlines()]
+
+
+@pytest.mark.parametrize("row", USERINFO_TARGETS, ids=lambda r: r["input"])
+@pytest.mark.parametrize("name", ["default", "banking", "browser"])
+def test_official_domain_in_userinfo_is_malicious_in_every_profile(row, name):
+    assert analyze(row["input"], policy=name).verdict == ("MALICIOUS" if row["label"] == "attack" else "SAFE")
+
+
+@pytest.mark.parametrize("url, browser", [("https://paypal.com@apple.com/", "SAFE"),     # destination owned (P2)
+                                          ("https://paypa1.com@evil.com/", "SUSPICIOUS")])  # look-alike, not official
+def test_userinfo_floor_needs_an_exact_official_domain_and_an_unowned_destination(url, browser):
+    assert analyze(url, policy="browser").verdict == browser

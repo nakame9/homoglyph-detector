@@ -84,6 +84,9 @@ def analyze(raw: str, brand_files: tuple[str, ...] = (), policy: str | dict | No
         findings = [finding for result in results.values() for finding in result.findings]
         p = probability(scores)
         level, note = evidence_rule(verdict(p, policy), findings)
+        if level != "MALICIOUS" and any(f.kind == "brand_in_userinfo" and f.detail.get("official") for f in findings):
+            # an exact official domain before '@' on a host no protected brand owns: the link is built to mislead
+            level, note = "MALICIOUS", "the URL starts with an official brand domain but goes to another host"
         if ctx.ip_obfuscated and level == "SAFE":
             level, note = "SUSPICIOUS", "an IP address written in an unusual form hides where the link goes"
     else:   # P1: the target is unknown; keep the Unicode findings on the host as diagnostics
