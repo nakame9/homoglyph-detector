@@ -64,6 +64,17 @@ HARD_NEGATIVES = [
 COMBO_WORDS = ["login", "signin", "secure", "account", "verify", "support", "update", "help", "service",
                "billing", "wallet", "online", "pay", "app", "id", "auth", "recovery", "confirm", "alert", "security"]
 
+# Reviewed label fix (0.17, common-word typos; KE-HOACH-PHAT-TRIEN.md section 3): dnstwist permutations of
+# 'icloud.com', 'gmail.com' and 'cloud.microsoft' that drop or replace the brand prefix and leave the plain word
+# 'cloud' or 'mail' with another letter. They are ordinary names, not look-alikes ('cloud.com' is a real company,
+# 'g.mail.com' a subdomain of mail.com), so they are kept out of the benchmark, neither attack nor benign.
+NOT_LOOKALIKES = frozenset({
+    "acloud.com", "cloud.com", "ecloud.com", "hcloud.com", "kcloud.com", "mcloud.com", "ocloud.com", "ucloud.com",
+    "ycloud.com", "i.cloud.com", "ccloud.microsoft", "dcloud.microsoft", "vcloud.microsoft", "xcloud.microsoft",
+    "bmail.com", "cmail.com", "fmail.com", "hmail.com", "omail.com", "tmail.com", "vmail.com", "wmail.com",
+    "zmail.com", "g.mail.com",
+})
+
 CURATED_ATTACKS = [
     ("bidi", "\u202emoc.lapyap"), ("bidi", "invoice\u202efdp.exe"), ("bidi", "\u2066paypal.com"),
     ("bidi", "apple\u200f.com"),
@@ -113,7 +124,7 @@ def main() -> int:
     official = sorted({d for b in brands for d in b["domains"] if len(registrable(d)[1]) >= MIN_LABEL})
     for domain in official:
         for kind, d in permutations(domain, None, PER_FUZZER, rng):
-            if not is_official(d, brands):
+            if not is_official(d, brands) and d not in NOT_LOOKALIKES:
                 add(d, 1, f"brand/{kind}", domain)
     keywords = [kw for b in brands for kw in b["keywords"]]
     popular = [d for d in top if len(registrable(d)[1]) >= MIN_LABEL and not is_official(d, brands)

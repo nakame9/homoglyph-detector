@@ -12,6 +12,9 @@
 - Mẫu issue báo nhầm/bỏ lọt yêu cầu `--integration-json` thay cho `--json`, vì báo cáo đầy đủ chứa nguyên đầu vào (đường dẫn, query, mật khẩu trong URL).
 
 ### Sửa
+- **Bớt báo nhầm typosquat trên từ thông dụng.** Một từ khóa thương hiệu gồm tiền tố ngắn và một từ thường (`icloud` = `i` + `cloud`, `gmail` = `g` + `mail`) không còn bị coi là bị nhái khi lỗi chính tả chỉ thay hoặc bỏ tiền tố bằng chữ cái (`cloud.sap`, `xcloud.mn`, `email.it`). Các lỗi vẫn giữ tiền tố (`cicloud`), có chữ số hoặc dấu gạch (`4cloud`, `i-cloud`, `g-mail`) hay đổi về hình dạng (`lcloud`, `qmail`) vẫn bị bắt. Cổng chất lượng: bớt 5 domain hợp lệ CrUX bị gắn cờ, không mất phish thật hay mẫu adversarial nào; tập mục tiêu `benchmark/targets-v0.17-common-words.jsonl`.
+- **Sửa nhãn benchmark (đã review):** 24 hoán vị dnstwist chỉ là từ thường (`cloud.com`, `hmail.com`, `xcloud.microsoft`, `g.mail.com`...) bị loại khỏi `dataset.jsonl` (`NOT_LOOKALIKES` trong `benchmark/build_dataset.py`).
+- **Profile `browser`: mục tiêu FPR của MALICIOUS từ 0,05% xuống 0,02%.** Khi bớt báo nhầm, điểm vận hành 0,89 lọt dưới ngân sách 0,05% trên tập train, nên ngưỡng MALICIOUS sẽ tụt bằng ngưỡng SUSPICIOUS (trên tập test FPR 0,1%, vượt mục tiêu). Mục tiêu mới giữ ngưỡng MALICIOUS ở 0,9855, như trước (0,9845).
 - **CLI không còn crash khi output chuyển vào thiết bị NUL trên Windows** (`> nul`, `> /dev/null` trong Git Bash). Windows báo NUL là terminal nên stdout giữ bảng mã cũ (cp1252), và emoji trong báo cáo gây `UnicodeEncodeError`: mã thoát thành 1 thay vì 2. CI không bắt được vì job Windows đặt `PYTHONUTF8=1`.
 
 

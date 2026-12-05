@@ -6,6 +6,21 @@ from ..unicode_data import confusable_type, domain_skeleton
 from ..visual import MAX_VISUAL_DISTANCE, visual_similarity
 from .base import MIN_FUZZY_LEN, EngineResult, is_official, resemblance_basis, typed
 
+# Brand keywords made of a short brand prefix and a plain word: 'i' + 'cloud', 'g' + 'mail'. A spelling edit that
+# replaces or drops that prefix with letters only ('cloud', 'xcloud', 'email') makes another ordinary word, not a
+# look-alike. The rule keeps every typo that still carries the prefix ('cicloud', 'g-mail'), a digit or separator
+# ('4cloud', 'i-cloud') or a visual change ('lcloud', 'qmail').
+# ponytail: reviewed from CrUX false positives (KE-HOACH-PHAT-TRIEN.md, 0.17); a curated word list if more appear.
+COMMON_WORD_CORES = frozenset({"cloud", "mail"})
+
+
+def _common_word_respelling(label: str, kw: str) -> bool:
+    for word in COMMON_WORD_CORES:
+        if label.endswith(word) and kw.endswith(word) and kw != word:
+            prefix, brand_prefix = label[:-len(word)], kw[:-len(word)]
+            return (prefix.isalpha() or not prefix) and brand_prefix not in prefix
+    return False
+
 
 def edit_distance(a: str, b: str) -> int:
     """Optimal string alignment: insert, delete, substitute, or swap two adjacent characters."""
@@ -60,6 +75,8 @@ def _brands_host(host: str, brands: list[dict], result: EngineResult) -> None:
             ) == 1:
                 # '5hopee' is one edit from 'shopee' only because 5 looks like s: that typo is visual evidence
                 visual = visual_similarity(label, kw).distance <= MAX_VISUAL_DISTANCE
+                if not visual and _common_word_respelling(label, kw):
+                    continue
                 result.add("brand_typosquat", "medium", f"'{label}' is one edit away from {name} keyword '{kw}'",
                            brand=name, keyword=kw, basis="visual" if visual else "spelling")
                 break
