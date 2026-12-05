@@ -3,6 +3,16 @@
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Chưa phát hành]
+### Thêm
+- **Phát hành qua GitHub Releases** (`.github/workflows/release.yml`). Khi đẩy tag `v*`, workflow kiểm tra tag khớp version, build, cài thử wheel và sdist trong môi trường sạch, ký chứng thực nguồn gốc build SLSA bằng [`actions/attest`](https://github.com/actions/attest), rồi tạo GitHub Release đính kèm các file cùng ghi chú lấy từ CHANGELOG. Không cần tài khoản ngoài GitHub hay token lưu trong repo. Gói không đưa lên PyPI. Cài bằng `pipx install "git+https://github.com/nakame9/homoglyph-detector@<tag>"` hoặc từ file wheel đính kèm.
+- `README.en.md`, `docs/integration-en.md` và `AGENTS.md`: trợ lý AI chỉ cần link GitHub là cài được, có bước kiểm tra offline (`--verify` ra mã 0, `xn--pypal-4ve.com` ra mã 2).
+
+### Thay đổi
+- Mẫu issue báo nhầm/bỏ lọt yêu cầu `--integration-json` thay cho `--json`, vì báo cáo đầy đủ chứa nguyên đầu vào (đường dẫn, query, mật khẩu trong URL).
+
+### Sửa
+- **CLI không còn crash khi output chuyển vào thiết bị NUL trên Windows** (`> nul`, `> /dev/null` trong Git Bash). Windows báo NUL là terminal nên stdout giữ bảng mã cũ (cp1252), và emoji trong báo cáo gây `UnicodeEncodeError`: mã thoát thành 1 thay vì 2. CI không bắt được vì job Windows đặt `PYTHONUTF8=1`.
+
 
 ## [0.16.0] - 2026-12-05
 ### Thêm

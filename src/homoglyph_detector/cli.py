@@ -146,8 +146,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", action="store_true", help="show versions of the tool and its data")
     args = parser.parse_args(argv)
     try:
-        if isinstance(sys.stdout, TextIOWrapper) and not sys.stdout.isatty():
-            sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
+        if isinstance(sys.stdout, TextIOWrapper):
+            # Windows reports NUL as a terminal, so a "terminal" may still have a legacy code page: never crash on it
+            sys.stdout.reconfigure(**({} if sys.stdout.isatty() else {"encoding": "utf-8"}), errors="backslashreplace")
         return _run(parser, args)
     except BrokenPipeError:   # the reader closed the pipe ('... | head -1'): not a data error
         try:   # stop the interpreter from flushing into the closed pipe again on exit

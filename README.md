@@ -6,14 +6,19 @@
 
 Phát hiện tên miền, email, URL và tên hiển thị **giả mạo thương hiệu bằng ký tự trông giống nhau**: homoglyph Unicode (`pаypal.com` với `а` Cyrillic), ký tự ASCII trông giống (`5hopee.vn`, `rnicrosoft.com`), typosquat, combosquat, ký tự ẩn và ký tự đảo chiều. Chạy offline, chỉ cần 2 thư viện Python.
 
+[English](README.en.md)
+
 ## Bắt đầu nhanh
 
+Cần Python 3.10 trở lên.
+
 ```bash
-git clone https://github.com/nakame9/homoglyph-detector
-cd homoglyph-detector
-pip install -e .            # ".[dev]" để chạy test, ".[bench]" để dựng lại benchmark
+pipx install "git+https://github.com/nakame9/homoglyph-detector@v0.16.0"   # tag mới nhất: trang Releases
+homoglyph-detector --verify         # kiểm tra dữ liệu đi kèm, mã thoát 0
 homoglyph-detector "pаypal.com" 5hopee.vn
 ```
+
+Gói không có trên PyPI. Máy không có `git` thì cài file wheel đính kèm mỗi GitHub Release (từ 0.17.0), mỗi file có chứng thực nguồn gốc build kiểm tra được bằng `gh attestation verify <file> --repo nakame9/homoglyph-detector`. Trợ lý AI chỉ cần link repo là cài được theo [AGENTS.md](AGENTS.md). Để phát triển: `git clone`, rồi `pip install -e ".[dev]"` (`.[bench]` để dựng lại benchmark).
 
 ```
 🚨 MALICIOUS  pаypal.com  [domain]
@@ -94,7 +99,7 @@ Các file báo cáo do script sinh ra; cách đọc số liệu: [docs/benchmark
 | [docs/brand-database.md](docs/brand-database.md) | định dạng brand database, các lớp, toàn vẹn, version |
 | [docs/risk-scoring.md](docs/risk-scoring.md) | profile rủi ro, ngân sách báo nhầm, điểm vận hành |
 | [docs/integration.md](docs/integration.md) | schema tích hợp v1, trạng thái parse |
-| [English quickstart](docs/quickstart-en.md) | CLI, Python API, JSON tích hợp và kiểm tra chữ ký |
+| [English README](README.en.md), [quickstart](docs/quickstart-en.md), [integration](docs/integration-en.md) | tài liệu tiếng Anh: cài đặt, CLI, Python API, JSON tích hợp, kiểm tra chữ ký |
 | [docs/benchmark.md](docs/benchmark.md), [docs/testing.md](docs/testing.md) | cách đo, kỹ thuật kiểm thử, giới hạn |
 | [docs/bao-tri.md](docs/bao-tri.md) | **bảo trì**: thêm thương hiệu, sửa báo nhầm, thêm engine, cập nhật dữ liệu, phát hành, tra cứu lỗi |
 | [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md) | lịch sử phiên bản, quy trình đóng góp |

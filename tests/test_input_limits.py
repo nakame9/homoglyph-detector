@@ -154,6 +154,17 @@ def test_cli_pipes_use_utf8_even_with_a_legacy_code_page():
     assert result.stdout.decode("utf-8").splitlines()[0].split() == ["\u2705", "SAFE", host, "[domain]"]
 
 
+
+def test_cli_output_to_the_null_device_keeps_the_exit_code():
+    """Windows reports NUL ('> /dev/null', '> nul') as a terminal, so the stream keeps a legacy code page:
+    the report's emoji must not crash the CLI and turn MALICIOUS (2) into a traceback (1)."""
+    result = subprocess.run(
+        [sys.executable, "-m", "homoglyph_detector", "xn--pypal-4ve.com"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+        env=dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0"),
+    )
+    assert result.returncode == 2, result.stderr.decode("utf-8", "replace")
+
 @pytest.mark.parametrize("text,keyword", [
     ("rnicrosoft", "microsoft"),
     ("5hopee", "shopee"),

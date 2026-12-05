@@ -1,9 +1,9 @@
 # Homoglyph Detector quickstart
 
-Install Python 3.10 or newer, then install from the repository checkout.
+Install Python 3.10 or newer, then install a tagged release from GitHub (see the [README](../README.en.md#install) for the wheel and its attestation).
 
 ```sh
-python -m pip install .
+pipx install "git+https://github.com/nakame9/homoglyph-detector@v0.16.0"
 homoglyph-detector --integration-json https://example.org/
 homoglyph-detector --eml message.eml --html > report.html
 ```
@@ -18,7 +18,7 @@ print(report.verdict)
 print(report.to_integration_dict()["host"])
 ```
 
-The integration CLI returns an array in input order. The Python method returns one schema v1 record. `parse_status` is `ok`, `rejected` or `unsupported`. Local file links and inputs without a normalized destination have a `null` host. The full JSON and text reports can include the original input. See the [integration schema](integration.md).
+The integration CLI returns an array in input order. The Python method returns one schema v1 record. `parse_status` is `ok`, `rejected` or `unsupported`. Local file links and inputs without a normalized destination have a `null` host. The full JSON and text reports can include the original input. See the [integration schema](integration-en.md).
 
 | Exit code | Meaning |
 |---|---|
@@ -30,7 +30,7 @@ The integration CLI returns an array in input order. The Python method returns o
 To authenticate bundled data, install the signing extra and supply the release signer's trusted Ed25519 public key and detached signature.
 
 ```sh
-python -m pip install '.[signing]'
+pipx install 'homoglyph-detector[signing] @ git+https://github.com/nakame9/homoglyph-detector@v0.16.0'
 homoglyph-detector --verify --manifest-public-key release-public.pem --manifest-signature MANIFEST.sig
 ```
 
