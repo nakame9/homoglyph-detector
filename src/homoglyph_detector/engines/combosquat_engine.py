@@ -10,6 +10,9 @@ from .base import MIN_FUZZY_LEN, EngineResult, is_official
 # word or name, so it counts only as a whole hyphen/dot token next to one of these ('zalo-login', not 'momo-sushi').
 LURE_WORDS = frozenset({"login", "signin", "logon", "verify", "verification", "secure", "security", "account",
                         "wallet", "update", "support", "help", "auth", "confirm", "payment", "recovery", "unlock"})
+# Public suffix labels reserved for government registrants (gov.rs, gob.mx, gouv.fr, govt.nz, mil): a brand keyword
+# in a name registered there is the agency's own word, not a squat.
+GOVERNMENT_SUFFIXES = frozenset({"gov", "gob", "gouv", "govt", "mil"})
 # ponytail: scoped to reviewed hosts and keywords until broader matching passes the benchmark.
 INCIDENTAL_KEYWORDS = {("drop.box-studio.com", "dropbox"), ("applet.example.org", "apple")}
 
@@ -39,6 +42,8 @@ def combosquat_engine(ctx: Context, brands: list[dict]) -> EngineResult:
                        "only a user name", brand=brand["name"], brand_id=brand["id"], shown=fake, basis="name")
     if owner or ctx.ip:   # an official host is not a squat of itself; an address carries no brand name
         return result.noisy_or()
+    if GOVERNMENT_SUFFIXES & set(rd[len(label) + 1:].split(".")):
+        return result.noisy_or()   # only a government registers here: 'trezor' in trezor.gov.rs is the Serbian treasury
     plain = host.replace(".", "").replace("-", "")   # also 'am.azon.com', 'pay-pal-login'
     tokens = set(host.replace(".", "-").split("-"))
     lure = sorted(tokens & LURE_WORDS)

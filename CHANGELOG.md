@@ -3,6 +3,18 @@
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Chưa phát hành]
+### Thêm
+- **Brand DB 1.4.0: 48 thương hiệu (trước là 18).** Thêm Trezor, Instagram, Meta, Netflix, NDAX, KuCoin, Robinhood, TikTok, iTrustCapital, Uphold, BlockFi, OpenSea, DANA, Gemini, Verizon, Booking.com, Roblox, Xfinity, MoonPay, Spotify, Steam, imToken, Airbnb, Chase, Kraken, Crypto.com, Docusign, Yahoo, Adobe, Telstra, chọn theo số host phishing ngoài phạm vi trong `benchmark/brand-candidates.md`. Google có thêm `gemini.google`. Nguồn domain chính thức của từng thương hiệu ghi trong file đó. Trên tập mục tiêu đóng băng trước khi sửa (27.377 host OpenPhish của các thương hiệu mới, `benchmark/brand_targets.py`), profile `default` gắn cờ 14.029 host (trước 31), `browser` 265 (trước 20). Trên mẫu OpenPhish của cổng, `default` gắn cờ 17.152 host (trước 15.581).
+- Chưa thêm eBay, SMBC, DHL, Binance, Allegro và Exodus: chúng gắn cờ trang quốc gia của chính hãng hoặc domain chưa xác minh được chủ.
+
+### Thay đổi
+- Hiệu chỉnh giữ cố định tỉ lệ tấn công 0,426693 (`TRAIN_PRIOR` trong `benchmark/calibrate.py`) bằng hồi quy có trọng số lớp. Mỗi domain chính thức thêm khoảng 180 tấn công tổng hợp, nên tỉ lệ thô của dataset đổi theo danh sách thương hiệu (0,63 ở Brand DB 1.4.0), kéo theo mọi xác suất và ngưỡng 0,5 / 0,9 của `default`. `calibration.json` ghi thêm `raw_train_prior`.
+- `calibration.json` có thêm `roc_auc_typo_matched` và `at_suspicious_typo_matched`, đo trên các thương hiệu có so khớp lỗi gõ: AUC 0,9573, F1 0,9516. Chỉ số chung là AUC 0,86 (0,9161 ở 1.3.1) và F1 0,8372 vì các thương hiệu chỉ khớp token nguyên hoặc có từ khóa ngắn (Meta, Gemini, Crypto.com, Booking.com, NDAX) thêm biến thể dnstwist mà công cụ cố ý không khớp. Test hồi quy giờ áp ngưỡng AUC 0,9 và F1 0,85 cho hai chỉ số mới.
+- Cổng chất lượng: ngoại lệ đã được chủ dự án chấp nhận ghi ở mục 3 của `KE-HOACH-PHAT-TRIEN.md` (6 tấn công tổng hợp từng đạt đúng 0,5001 nay ra SAFE, 3 host `xn--clu-*.microsoft` ở `browser` từ MALICIOUS về SUSPICIOUS). Trên mẫu CrUX của cổng, 5 domain mới bị gắn cờ ở `default`, 0 ở `browser`.
+
+### Sửa
+- Domain dưới hậu tố dành cho cơ quan nhà nước (`gov`, `gob`, `gouv`, `govt`, `mil`) không còn bị báo là dùng tên thương hiệu: `zsk.trezor.gov.rs` là kho bạc Serbia.
+- `ucoin.net` (trang sưu tầm tiền xu) không còn bị coi là lỗi gõ của KuCoin: `coin` vào cùng quy tắc từ thông dụng với `cloud` và `mail`.
 
 ## [0.17.0] - 2026-12-05
 ### Thêm

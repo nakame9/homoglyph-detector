@@ -32,14 +32,14 @@
       "bytes": 196089
     },
     "brands.json": {
-      "sha256": "9755ba717c74a860735689946474928b714d03e1cc09acd8f2c28a1db7f159b2",
-      "version": "1.3.1",
-      "bytes": 3210
+      "sha256": "a88752152d5747925e9065234022d286b060d77b67d3466b7864e0b988ea889a",
+      "version": "1.4.0",
+      "bytes": 7833
     },
     "calibration.json": {
-      "sha256": "95dc1c1af8f042d02617de7d65d4ab83a7eb298057b410f517d2bfcda916bbcc",
+      "sha256": "fdc39d5e4b332852cb1c29b99ecd04fdb620a6f3a204ef7f1c04d916c9ddf1d1",
       "version": null,
-      "bytes": 7609
+      "bytes": 8198
     },
     "confusables.txt": {
       "sha256": "6ed3ee967c9dfdf6677d563c9985182fbc50a2efb7d6059cd57b2e2ce18f5b92",
