@@ -80,17 +80,17 @@ Chủ dự án chọn thêm càng nhiều thương hiệu càng tốt trong gi�
 | Roblox | `roblox.com` | Q692989 |
 | Xfinity | `xfinity.com` | Q5151002 |
 | MoonPay | `moonpay.com` | Q133814918 |
-| Spotify | `spotify.com` | Q689141 |
+| Spotify | `spotify.com`, `spotifycdn.com` | Q689141; `spotifycdn.com` có trong [tài liệu Web API của Spotify](https://developer.spotify.com/documentation/web-api/reference/get-track) (`developer-assets.spotifycdn.com`) |
 | Steam | `steampowered.com`, `steamcommunity.com` | Q337535; `steamcommunity.com` đăng thông báo chính thức của Valve, được bài Wikipedia "Steam (service)" dẫn |
 | imToken | `token.im` | chỉ có trang chủ của chính imToken |
 | Airbnb | `airbnb.com`, `.co.uk`, `.fr`, `.ca`, `.it`, `.es`, `.com.br`, `.jp`, `.mx` | Q63327 |
 | Chase | `chase.com` | Q524629 |
 | Kraken | `kraken.com` | Q22906202 |
 | Crypto.com | `crypto.com` | Q105659003 |
-| Docusign | `docusign.com`, `docusign.net` | Q5287613 (`docusign.com`). `docusign.net`: chưa có nguồn độc lập; RDAP cho thấy cùng nhà đăng ký (MarkMonitor) và cùng bang đăng ký (CA) với `docusign.com` |
+| Docusign | `docusign.com`, `docusign.net` | Q5287613 (`docusign.com`); `docusign.net` có trong [trang Trust của Docusign](https://www.docusign.com/trust/security/esignature) |
 | Yahoo | `yahoo.com`, `yahoo.co.jp` | Q37093; `yahoo.co.jp`: Yahoo! JAPAN (Wikidata Q113685306 ghi `news.yahoo.co.jp`) |
 | Adobe | `adobe.com` | Q11463 |
-| Telstra | `telstra.com.au` | Q721162 |
+| Telstra | `telstra.com.au`, `telstra.com` | Q721162; trang chủ `telstra.com.au` dẫn tới `careers.telstra.com`, `email.telstra.com` |
 
 Google có thêm `gemini.google`: TLD `.google` do Charleston Road Registry Inc. vận hành ([IANA](https://www.iana.org/domains/root/db/google.html)), như `cloud.microsoft` của Microsoft.
 
@@ -112,4 +112,6 @@ Google có thêm `gemini.google`: TLD `.google` do Charleston Road Registry Inc.
 
 Năm domain CrUX mới bị gắn cờ ở `default`: `elite-instagram.apkpure.co.in`, `gta-san-andreas-netflix.en.download.it`, `spotify.en.filerox.com`, `www.airbnb.co.nz`, `yahoo.mydashboard.oath.com`. Ngoại lệ đã được chủ dự án chấp nhận (9 tấn công tổng hợp sát ngưỡng, ROC-AUC đo trên thương hiệu có so khớp lỗi gõ) ghi ở mục 3 của `KE-HOACH-PHAT-TRIEN.md`.
 
-Trên toàn bộ 4.468 host CrUX chứa từ khóa mới (không chỉ mẫu của cổng), `default` gắn cờ 266 host, phần lớn là trang tải app, fan wiki và subdomain mang tên thương hiệu trên dịch vụ khác. `browser` chặn (MALICIOUS) 2 host: `spotifyy.ir` và `www.openseas.gr`.
+Trên toàn bộ 4.468 host CrUX chứa từ khóa mới (không chỉ mẫu của cổng), `default` gắn cờ 259 host, phần lớn là trang tải app, fan wiki và subdomain mang tên thương hiệu trên dịch vụ khác. `browser` chặn (MALICIOUS) 2 host: `spotifyy.ir` và `www.openseas.gr`.
+
+**Giới hạn đã biết:** domain hạ tầng của chính hãng nhưng chưa tìm được nguồn vẫn ra SUSPICIOUS ở `default` (không ở `browser`): `cdninstagram.com` (ảnh Instagram), `yahooapis.com`, `netflix.net`, `imtoken.com`, và `steamcommunity-a.akamaihd.net` (hạ tầng dùng chung của Akamai, không thể đưa vào danh sách chính thức). Đây là cùng loại với lỗi có sẵn của các brand cũ (`lh3.googleusercontent.com`, `www.paypalobjects.com`, `m.media-amazon.com` cũng ra SUSPICIOUS trên `main`). Thêm domain khi có nguồn.

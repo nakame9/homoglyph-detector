@@ -162,10 +162,11 @@ def test_common_word_respelling_skips_plain_words_but_keeps_brand_typos():
         assert not _common_word_respelling(label, kw), label
 
 
-@pytest.mark.parametrize("host", ["zsk.trezor.gov.rs", "ucoin.net", "gemini.google", "business.gemini.google"])
+@pytest.mark.parametrize("host", ["zsk.trezor.gov.rs", "ucoin.net", "gemini.google", "business.gemini.google",
+                                  "careers.telstra.com", "developer-assets.spotifycdn.com", "na3.docusign.net"])
 def test_brand_db_1_4_crux_false_positives_stay_safe(host):
     # Brand DB 1.4.0 review: a government registrant's own word, a plain-word respelling of 'ku' + 'coin', Google's
-    # own .google TLD
+    # own .google TLD, official domains sourced in benchmark/brand-candidates.md
     assert analyze(host, policy="browser").verdict == analyze(host).verdict == "SAFE"
 
 

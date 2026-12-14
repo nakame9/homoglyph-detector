@@ -1,18 +1,18 @@
 # Kết quả benchmark
 
-Sinh tự động bởi `benchmark/calibrate.py` ngày 2026-12-05. Bộ dữ liệu: `benchmark/dataset.jsonl` (25887 dòng, 15822 tấn công), tạo bởi `benchmark/build_dataset.py`.
-Train 18370 / test 7517 dòng, tách theo domain gốc. **Mọi con số đều đo trên tập test.**
+Sinh tự động bởi `benchmark/calibrate.py` ngày 2026-12-14. Bộ dữ liệu: `benchmark/dataset.jsonl` (26271 dòng, 16206 tấn công), tạo bởi `benchmark/build_dataset.py`.
+Train 18754 / test 7517 dòng, tách theo domain gốc. **Mọi con số đều đo trên tập test.**
 
 ## Mô hình hợp nhất (fusion)
 
 | engine | trọng số |
 |---|---|
-| unicode | 13.6514 |
+| unicode | 13.6198 |
 | idna | 0.0 |
-| brand | 11.5574 |
-| combosquat | 6.9148 |
-| visual | 7.5366 |
-| *bias* | -1.6036 |
+| brand | 11.6215 |
+| combosquat | 6.9703 |
+| visual | 7.5569 |
+| *bias* | -1.6296 |
 
 ## Mô hình đã hiệu chỉnh so với luật mức độ nghiêm trọng
 
@@ -23,7 +23,7 @@ Train 18370 / test 7517 dòng, tách theo domain gốc. **Mọi con số đều 
 | luật mức độ, không hiệu chỉnh: SUSPICIOUS trở lên | 0.9854 | 0.662 | 0.792 | 0.0137 |
 | luật mức độ, không hiệu chỉnh: MALICIOUS | 1.0 | 0.065 | 0.1221 | 0.0 |
 
-ROC-AUC **0.86** (brands with typo matching: 0.9573), Brier score 0.1331, sai số hiệu chỉnh kỳ vọng (ECE) 0.086.
+ROC-AUC **0.86** (brands with typo matching: 0.9573), Brier score 0.1078, sai số hiệu chỉnh kỳ vọng (ECE) 0.0179.
 
 ## Quy tắc visual-only
 
@@ -44,8 +44,8 @@ Ngưỡng chọn trên tập train theo mục tiêu tỷ lệ báo nhầm, đo l
 | profile | ngưỡng SUSPICIOUS | recall | báo nhầm / 10k | ngưỡng MALICIOUS | recall | báo nhầm / 10k |
 |---|---|---|---|---|---|---|
 | default | 0.5000 | 0.7273 | 140.0 | 0.9000 | 0.4878 | 10.0 |
-| banking | 0.3217 | 0.7277 | 140.0 | 0.3217 | 0.5984 | 137.0 |
-| browser | 0.8701 | 0.5521 | 10.0 | 0.9851 | 0.1234 | 6.0 |
+| banking | 0.3172 | 0.7277 | 140.0 | 0.3172 | 0.5984 | 137.0 |
+| browser | 0.8687 | 0.5521 | 10.0 | 0.9850 | 0.1234 | 6.0 |
 
 ## Các điểm vận hành
 
@@ -53,9 +53,9 @@ Muốn tự đặt ngân sách báo nhầm: chọn một dòng (`--max-fpr`). C�
 
 | mục tiêu FPR tối đa (train) | ngưỡng | recall (test) | FPR (test) | báo nhầm / 10k (test) |
 |---|---|---|---|---|
-| 0.0002 | 0.9851 | 0.1592 | 0.0006 | 6.0 |
-| 0.001 | 0.8701 | 0.5521 | 0.001 | 10.0 |
-| 0.02 | 0.3217 | 0.7277 | 0.014 | 140.0 |
+| 0.0002 | 0.9850 | 0.1592 | 0.0006 | 6.0 |
+| 0.001 | 0.8687 | 0.5521 | 0.001 | 10.0 |
+| 0.02 | 0.3172 | 0.7277 | 0.014 | 140.0 |
 
 ## Golden corpus (10 nhóm test bắt buộc)
 
@@ -84,11 +84,11 @@ Muốn tự đặt ngân sách báo nhầm: chọn một dòng (`--max-fpr`). C�
 
 ## Độ trễ phát hiện
 
-Đo trên 25887 domain của benchmark, Python 3.13.7 (AMD64), một luồng, gồm cả 5 engine; số liệu thay đổi theo máy.
+Đo trên 26271 domain của benchmark, Python 3.13.7 (AMD64), một luồng, gồm cả 5 engine; số liệu thay đổi theo máy.
 
 | p50 | p95 | p99 | lớn nhất | trung bình | thông lượng | lần gọi đầu (nạp dữ liệu) |
 |---|---|---|---|---|---|---|
-| 1.13 ms | 1.51 ms | 1.89 ms | 5.79 ms | 1.10 ms | 909 domain/giây | 65 ms |
+| 1.70 ms | 2.85 ms | 3.88 ms | 24.70 ms | 1.80 ms | 555 domain/giây | 94 ms |
 
 ## Độ tin cậy của xác suất (reliability)
 
@@ -96,12 +96,12 @@ Xác suất dự đoán so với tỷ lệ tấn công thật trong từng kho�
 
 | khoảng dự đoán | số dòng | dự đoán trung bình | tỷ lệ tấn công thực tế |
 |---|---|---|---|
-| 0.1-0.2 | 4281 | 0.167 | 0.279 |
-| 0.2-0.3 | 1 | 0.299 | 1.000 |
-| 0.4-0.5 | 2 | 0.476 | 1.000 |
-| 0.6-0.7 | 278 | 0.609 | 1.000 |
-| 0.8-0.9 | 536 | 0.864 | 0.924 |
-| 0.9-1.0 | 2419 | 0.987 | 0.999 |
+| 0.1-0.2 | 4281 | 0.164 | 0.170 |
+| 0.2-0.3 | 1 | 0.294 | 1.000 |
+| 0.4-0.5 | 2 | 0.470 | 1.000 |
+| 0.6-0.7 | 278 | 0.602 | 1.000 |
+| 0.8-0.9 | 536 | 0.864 | 0.865 |
+| 0.9-1.0 | 2419 | 0.987 | 0.998 |
 
 ## Phát hiện theo loại
 
@@ -156,21 +156,21 @@ Báo nhầm (hợp lệ nhưng bị gắn cờ):
 
 Bỏ lọt (tấn công nhưng không bị gắn cờ):
 
-- `airdrb.mx` p=0.17 (brand/homoglyph)
-- `xn--airblb-zwa.mx` p=0.17 (brand/homoglyph)
-- `xn--irlbnb-hta.mx` p=0.17 (brand/homoglyph)
-- `xn--ailbnb-qib.mx` p=0.17 (brand/homoglyph)
-- `anazor.co.jp` p=0.17 (brand/homoglyph)
-- `annazor.co.jp` p=0.17 (brand/homoglyph)
-- `anazom.co.jp` p=0.17 (brand/homoglyph)
-- `amazeson.co.jp` p=0.17 (brand/plural)
-- `amazeson.com` p=0.17 (brand/plural)
-- `bookingp.com` p=0.17 (brand/addition)
-- `bookingc.com` p=0.17 (brand/addition)
-- `bookingz.com` p=0.17 (brand/addition)
-- `bookingt.com` p=0.17 (brand/addition)
-- `bookingf.com` p=0.17 (brand/addition)
-- `booking5.com` p=0.17 (brand/addition)
+- `airdrb.mx` p=0.16 (brand/homoglyph)
+- `xn--airblb-zwa.mx` p=0.16 (brand/homoglyph)
+- `xn--irlbnb-hta.mx` p=0.16 (brand/homoglyph)
+- `xn--ailbnb-qib.mx` p=0.16 (brand/homoglyph)
+- `anazor.co.jp` p=0.16 (brand/homoglyph)
+- `annazor.co.jp` p=0.16 (brand/homoglyph)
+- `anazom.co.jp` p=0.16 (brand/homoglyph)
+- `amazeson.co.jp` p=0.16 (brand/plural)
+- `amazeson.com` p=0.16 (brand/plural)
+- `bookingp.com` p=0.16 (brand/addition)
+- `bookingc.com` p=0.16 (brand/addition)
+- `bookingz.com` p=0.16 (brand/addition)
+- `bookingt.com` p=0.16 (brand/addition)
+- `bookingf.com` p=0.16 (brand/addition)
+- `booking5.com` p=0.16 (brand/addition)
 
 ## Lưu ý
 

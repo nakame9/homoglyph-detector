@@ -42,7 +42,7 @@
     {"id": "roblox", "name": "Roblox", "category": "gaming", "country": "global", "domains": ["roblox.com"], "keywords": ["roblox"], "whole_token_only": true},
     {"id": "xfinity", "name": "Xfinity", "category": "telecom", "country": "US", "domains": ["xfinity.com"], "keywords": ["xfinity"]},
     {"id": "moonpay", "name": "MoonPay", "category": "crypto", "country": "global", "domains": ["moonpay.com"], "keywords": ["moonpay"]},
-    {"id": "spotify", "name": "Spotify", "category": "streaming", "country": "global", "domains": ["spotify.com"], "keywords": ["spotify"]},
+    {"id": "spotify", "name": "Spotify", "category": "streaming", "country": "global", "domains": ["spotify.com", "spotifycdn.com"], "keywords": ["spotify"]},
     {"id": "steam", "name": "Steam", "category": "gaming", "country": "global", "domains": ["steampowered.com", "steamcommunity.com"], "keywords": ["steampowered", "steamcommunity"]},
     {"id": "imtoken", "name": "imToken", "category": "crypto", "country": "global", "domains": ["token.im"], "keywords": ["imtoken"]},
     {"id": "airbnb", "name": "Airbnb", "category": "travel", "country": "global", "domains": ["airbnb.com", "airbnb.co.uk", "airbnb.fr", "airbnb.ca", "airbnb.it", "airbnb.es", "airbnb.com.br", "airbnb.jp", "airbnb.mx"], "keywords": ["airbnb"]},
@@ -52,6 +52,6 @@
     {"id": "docusign", "name": "Docusign", "category": "technology", "country": "global", "domains": ["docusign.com", "docusign.net"], "keywords": ["docusign"]},
     {"id": "yahoo", "name": "Yahoo", "category": "technology", "country": "global", "domains": ["yahoo.com", "yahoo.co.jp"], "keywords": ["yahoo"]},
     {"id": "adobe", "name": "Adobe", "category": "technology", "country": "global", "domains": ["adobe.com"], "keywords": ["adobe"], "whole_token_only": true},
-    {"id": "telstra", "name": "Telstra", "category": "telecom", "country": "AU", "domains": ["telstra.com.au"], "keywords": ["telstra"]}
+    {"id": "telstra", "name": "Telstra", "category": "telecom", "country": "AU", "domains": ["telstra.com.au", "telstra.com"], "keywords": ["telstra"]}
   ]
 }

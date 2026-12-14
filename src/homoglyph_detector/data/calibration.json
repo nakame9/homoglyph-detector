@@ -1,12 +1,12 @@
 {
   "weights": {
-    "unicode": 13.6514,
+    "unicode": 13.6198,
     "idna": 0.0,
-    "brand": 11.5574,
-    "combosquat": 6.9148,
-    "visual": 7.5366
+    "brand": 11.6215,
+    "combosquat": 6.9703,
+    "visual": 7.5569
   },
-  "bias": -1.6036,
+  "bias": -1.6296,
   "profiles": {
     "default": {
       "description": "General use: SUSPICIOUS when more likely than not, MALICIOUS at 9 in 10.",
@@ -37,8 +37,8 @@
     },
     "banking": {
       "description": "High-value transactions (banking, payments): flag and block on any evidence; false positives go to step-up verification.",
-      "suspicious": 0.321724,
-      "malicious": 0.321724,
+      "suspicious": 0.317175,
+      "malicious": 0.317175,
       "targets": {
         "suspicious": {
           "max_fpr": 0.05
@@ -64,8 +64,8 @@
     },
     "browser": {
       "description": "End-user browser warnings: every alert interrupts a person, so only strong look-alike evidence counts.",
-      "suspicious": 0.870092,
-      "malicious": 0.985133,
+      "suspicious": 0.868718,
+      "malicious": 0.985027,
       "targets": {
         "suspicious": {
           "max_fpr": 0.002
@@ -93,17 +93,17 @@
   "brands": {
     "name": "homoglyph-detector default brands",
     "version": "1.4.0",
-    "sha256": "a88752152d5747925e9065234022d286b060d77b67d3466b7864e0b988ea889a"
+    "sha256": "87498fc901c286fd325cb65c3da417918c1b2fb92eb00a29163978804d6ddac7"
   },
   "dataset": {
     "file": "benchmark/dataset.jsonl",
-    "sha256": "92b7bf6231c76edda5ff5359ce06d32c1aa45338d456f5e240d11f98c85c2a55",
-    "rows": 25887,
-    "attacks": 15822,
-    "train_rows": 18370,
+    "sha256": "3d4ff06f7e6a54df0d2f5fc5fdfc3b0304b4a8bd292024dbba5028b189923aed",
+    "rows": 26271,
+    "attacks": 16206,
+    "train_rows": 18754,
     "test_rows": 7517,
     "train_prior": 0.426693,
-    "raw_train_prior": 0.622591
+    "raw_train_prior": 0.630319
   },
   "test_metrics": {
     "roc_auc": 0.86,
@@ -117,8 +117,8 @@
       "false_positives": 44,
       "false_negatives": 268
     },
-    "brier": 0.1331,
-    "ece": 0.086,
+    "brier": 0.1078,
+    "ece": 0.0179,
     "at_suspicious": {
       "precision": 0.9864,
       "recall": 0.7273,
@@ -141,7 +141,7 @@
   "operating_points": [
     {
       "max_fpr_target": 0.0002,
-      "threshold": 0.985133,
+      "threshold": 0.985027,
       "recall": 0.1592,
       "false_positive_rate": 0.0006,
       "false_alerts_per_10k": 6.0,
@@ -149,7 +149,7 @@
     },
     {
       "max_fpr_target": 0.001,
-      "threshold": 0.870092,
+      "threshold": 0.868718,
       "recall": 0.5521,
       "false_positive_rate": 0.001,
       "false_alerts_per_10k": 10.0,
@@ -157,7 +157,7 @@
     },
     {
       "max_fpr_target": 0.02,
-      "threshold": 0.321724,
+      "threshold": 0.317175,
       "recall": 0.7277,
       "false_positive_rate": 0.014,
       "false_alerts_per_10k": 140.0,
@@ -171,188 +171,183 @@
       "fpr": 1.0
     },
     {
-      "threshold": 0.321724,
-      "recall": 0.767771,
+      "threshold": 0.317175,
+      "recall": 0.774469,
       "fpr": 0.016299
     },
     {
-      "threshold": 0.542606,
-      "recall": 0.766984,
+      "threshold": 0.536176,
+      "recall": 0.773708,
       "fpr": 0.016299
     },
     {
-      "threshold": 0.633968,
-      "recall": 0.722655,
+      "threshold": 0.628028,
+      "recall": 0.73031,
       "fpr": 0.016299
     },
     {
-      "threshold": 0.731312,
-      "recall": 0.720031,
+      "threshold": 0.727632,
+      "recall": 0.727773,
       "fpr": 0.016299
     },
     {
-      "threshold": 0.834257,
-      "recall": 0.717146,
+      "threshold": 0.832933,
+      "recall": 0.724896,
       "fpr": 0.016299
     },
     {
-      "threshold": 0.870092,
-      "recall": 0.56326,
+      "threshold": 0.868718,
+      "recall": 0.570595,
       "fpr": 0.000577
     },
     {
-      "threshold": 0.886324,
-      "recall": 0.563172,
+      "threshold": 0.88411,
+      "recall": 0.57051,
       "fpr": 0.000577
     },
     {
-      "threshold": 0.917185,
-      "recall": 0.56221,
+      "threshold": 0.915709,
+      "recall": 0.56958,
       "fpr": 0.000577
     },
     {
-      "threshold": 0.94304,
-      "recall": 0.562035,
+      "threshold": 0.941965,
+      "recall": 0.56941,
       "fpr": 0.000577
     },
     {
-      "threshold": 0.959121,
-      "recall": 0.535892,
+      "threshold": 0.958441,
+      "recall": 0.543355,
       "fpr": 0.000577
     },
     {
-      "threshold": 0.97235,
-      "recall": 0.533182,
+      "threshold": 0.971866,
+      "recall": 0.540733,
       "fpr": 0.000577
     },
     {
-      "threshold": 0.977699,
-      "recall": 0.532832,
+      "threshold": 0.977524,
+      "recall": 0.540394,
       "fpr": 0.000577
     },
     {
-      "threshold": 0.982525,
-      "recall": 0.531083,
+      "threshold": 0.982539,
+      "recall": 0.538618,
       "fpr": 0.000577
     },
     {
-      "threshold": 0.985133,
-      "recall": 0.189298,
+      "threshold": 0.985027,
+      "recall": 0.193131,
       "fpr": 0.000144
     },
     {
-      "threshold": 0.986791,
-      "recall": 0.188686,
+      "threshold": 0.986584,
+      "recall": 0.192539,
       "fpr": 0.000144
     },
     {
-      "threshold": 0.990627,
-      "recall": 0.186675,
+      "threshold": 0.990505,
+      "recall": 0.190593,
       "fpr": 0.000144
     },
     {
-      "threshold": 0.993856,
-      "recall": 0.163504,
+      "threshold": 0.993677,
+      "recall": 0.167245,
       "fpr": 0.000144
     },
     {
-      "threshold": 0.995681,
-      "recall": 0.163242,
+      "threshold": 0.99554,
+      "recall": 0.166991,
       "fpr": 0.000144
     },
     {
-      "threshold": 0.997375,
-      "recall": 0.163067,
+      "threshold": 0.997349,
+      "recall": 0.166822,
       "fpr": 0.000144
     },
     {
-      "threshold": 0.998239,
-      "recall": 0.16228,
+      "threshold": 0.998229,
+      "recall": 0.16606,
       "fpr": 0.000144
     },
     {
-      "threshold": 0.998852,
-      "recall": 0.162193,
+      "threshold": 0.998846,
+      "recall": 0.165976,
       "fpr": 0.000144
     },
     {
-      "threshold": 0.999381,
-      "recall": 0.161931,
+      "threshold": 0.999394,
+      "recall": 0.165722,
       "fpr": 0.000144
     },
     {
-      "threshold": 0.99958,
-      "recall": 0.019848,
+      "threshold": 0.999591,
+      "recall": 0.019795,
       "fpr": 0.000144
     },
     {
-      "threshold": 0.999734,
-      "recall": 0.019411,
+      "threshold": 0.999732,
+      "recall": 0.019372,
       "fpr": 0.000144
     },
     {
-      "threshold": 0.999827,
-      "recall": 0.019236,
+      "threshold": 0.999824,
+      "recall": 0.019203,
       "fpr": 0.000144
     },
     {
-      "threshold": 0.999872,
-      "recall": 0.018536,
+      "threshold": 0.99987,
+      "recall": 0.018442,
       "fpr": 0.000144
     },
     {
       "threshold": 0.999912,
-      "recall": 0.018361,
+      "recall": 0.018273,
       "fpr": 0.000144
     },
     {
-      "threshold": 0.999915,
-      "recall": 0.017837,
+      "threshold": 0.99992,
+      "recall": 0.017427,
       "fpr": 0.000144
     },
     {
-      "threshold": 0.999918,
-      "recall": 0.017487,
-      "fpr": 0.000144
-    },
-    {
-      "threshold": 0.999929,
-      "recall": 0.015913,
+      "threshold": 0.999931,
+      "recall": 0.015904,
       "fpr": 0.0
     },
     {
-      "threshold": 0.999942,
-      "recall": 0.015651,
+      "threshold": 0.999943,
+      "recall": 0.015396,
       "fpr": 0.0
     },
     {
       "threshold": 0.999955,
-      "recall": 0.014077,
+      "recall": 0.013789,
       "fpr": 0.0
     },
     {
       "threshold": 0.999979,
-      "recall": 0.00682,
+      "recall": 0.006768,
       "fpr": 0.0
     },
     {
       "threshold": 0.999995,
-      "recall": 0.006733,
+      "recall": 0.006683,
       "fpr": 0.0
     },
     {
       "threshold": 0.999996,
-      "recall": 0.003497,
+      "recall": 0.003468,
       "fpr": 0.0
     },
     {
       "threshold": 0.999998,
-      "recall": 0.00341,
+      "recall": 0.003299,
       "fpr": 0.0
     },
     {
       "threshold": 0.999999,
-      "recall": 0.002186,
+      "recall": 0.002115,
       "fpr": 0.0
     },
     {
