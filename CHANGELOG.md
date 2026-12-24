@@ -3,6 +3,8 @@
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Chưa phát hành]
+
+## [0.17.1] - 2026-12-24
 ### Thêm
 - **Brand DB 1.4.0: 48 thương hiệu (trước là 18).** Thêm Trezor, Instagram, Meta, Netflix, NDAX, KuCoin, Robinhood, TikTok, iTrustCapital, Uphold, BlockFi, OpenSea, DANA, Gemini, Verizon, Booking.com, Roblox, Xfinity, MoonPay, Spotify, Steam, imToken, Airbnb, Chase, Kraken, Crypto.com, Docusign, Yahoo, Adobe, Telstra, chọn theo số host phishing ngoài phạm vi trong `benchmark/brand-candidates.md`. Google có thêm `gemini.google`. Nguồn domain chính thức của từng thương hiệu ghi trong file đó; domain hạ tầng chưa có nguồn (`cdninstagram.com`, `yahooapis.com`, `netflix.net`) vẫn ra SUSPICIOUS ở `default`, như `paypalobjects.com` trên bản trước. Trên tập mục tiêu đóng băng trước khi sửa (27.377 host OpenPhish của các thương hiệu mới, `benchmark/brand_targets.py`), profile `default` gắn cờ 14.029 host (trước 31), `browser` 265 (trước 20). Trên mẫu OpenPhish của cổng, `default` gắn cờ 17.152 host (trước 15.581).
 - Chưa thêm eBay, SMBC, DHL, Binance, Allegro và Exodus: chúng gắn cờ trang quốc gia của chính hãng hoặc domain chưa xác minh được chủ.
