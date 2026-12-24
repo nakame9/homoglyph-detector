@@ -424,7 +424,7 @@ def main() -> int:
         "Bỏ lọt (tấn công nhưng không bị gắn cờ):", "",
         *[f"- `{show(r['domain'])}` p={r['p']:.2f} ({r['category']})" for r in errors_fn[:15]], "",
         "## Lưu ý", "",
-        "- Xác suất được hiệu chỉnh theo tỷ lệ của bộ dữ liệu này (khoảng 1 tấn công trên 2 mẫu hợp lệ). "
+        "- Xác suất được hiệu chỉnh theo tỷ lệ của bộ dữ liệu này (khoảng 3 tấn công trên 4 mẫu hợp lệ). "
         "Lưu lượng thật có ít tấn công hơn nhiều: hãy dùng điểm như thứ hạng và ngưỡng như mốc để xem xét.",
         "- Tấn công lấy từ dnstwist và một danh sách tuyển chọn nhỏ; mẫu hợp lệ lấy từ OpenDNS top 10.000, "
         "bản thân danh sách này có thể lẫn vài domain giả mạo.",
