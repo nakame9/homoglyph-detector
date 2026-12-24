@@ -57,7 +57,7 @@ report.to_integration_dict()    # redacted record for integrations; report.to_di
 - **Five independent engines**: `unicode` (UTS #39, Unicode 18), `idna` (IDNA2008 and UTS #46, URLs read the way browsers do per WHATWG), `brand`, `combosquat`, `visual`. A fusion layer turns their scores into a **probability calibrated** on a benchmark.
 - **Visual similarity alone never yields MALICIOUS**, because it depends on the font.
 - **Profiles** set the thresholds for each environment: `default`, `banking`, `browser`, or your own false-positive budget.
-- **Versioned brand database pinned by SHA-256** (18 brands, global and Vietnamese). Organizations can load their own; modified data stops the tool.
+- **Versioned brand database pinned by SHA-256** (48 brands: global, crypto, US, Vietnamese and others). Organizations can load their own; modified data stops the tool.
 
 **Scope:** this is a defense against impersonation of the **protected brands**, not a general phishing filter. On a random sample of real phishing hosts the default profile flags 5.8%, because most phishing names no protected brand ([real-world report](https://github.com/nakame9/homoglyph-detector/blob/main/benchmark/REAL_WORLD.md), in Vietnamese).
 

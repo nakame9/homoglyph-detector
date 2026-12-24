@@ -1,6 +1,6 @@
 """--rdap: offline tests with recorded-shape RDAP answers; CI never calls the network."""
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -80,7 +80,8 @@ def test_answer_without_registration_date_is_unknown(cache):
 
 
 def test_cli_rdap_adds_a_notice_and_keeps_the_exit_code(monkeypatch, capsys, cache):
-    monkeypatch.setattr(rdap, "_fetch", lambda url: answer("2026-12-03"))
+    registered = (datetime.now(timezone.utc) - timedelta(days=2)).date().isoformat()   # the CLI uses the real clock
+    monkeypatch.setattr(rdap, "_fetch", lambda url: answer(registered))
     monkeypatch.setenv("HOMOGLYPH_CACHE_DIR", str(cache.parent))
     assert cli.main(["new-example-shop.com"]) == cli.main(["--rdap", "new-example-shop.com"]) == 0
     assert "NEW DOMAIN" in capsys.readouterr().out

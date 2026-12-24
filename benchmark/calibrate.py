@@ -29,6 +29,7 @@ from homoglyph_detector.engines import EngineResult  # noqa: E402
 from homoglyph_detector.brands import bundled  # noqa: E402
 from homoglyph_detector.cli import visible  # noqa: E402
 from homoglyph_detector.engines import ENGINES  # noqa: E402
+from homoglyph_detector.engines.base import MIN_FUZZY_LEN  # noqa: E402
 from homoglyph_detector.scoring import has_independent_evidence, operating_curve, threshold_for_fpr  # noqa: E402
 
 DATASET = ROOT / "benchmark" / "dataset.jsonl"
@@ -54,6 +55,11 @@ PROFILES = {
 }
 FPR_GRID = (0.0002, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05)
 L2 = 1.0
+# Attack share the probabilities are expressed at. Every official brand domain adds ~180 synthetic attacks, so the raw
+# share of the dataset moves with the brand list (0.43 at Brand DB 1.3.1, 0.63 at 1.4.0), and with it every probability
+# and the default profile's fixed 0.5 / 0.9 thresholds. The fit weights the classes to this fixed share instead, so
+# scoring.at_base_rate's prior stays true; 0.426693 is the 0.17 value.
+TRAIN_PRIOR = 0.426693
 SEVERITY_RANK = {"info": 0, "low": 1, "medium": 2, "high": 3, "critical": 4}
 
 
@@ -74,19 +80,21 @@ def solve(a: list[list[float]], b: list[float]) -> list[float]:
     return [m[i][n] / m[i][i] for i in range(n)]
 
 
-def fit(x: list[list[float]], y: list[int]) -> list[float]:
-    """Logistic regression, column 0 = intercept; active-set Newton keeps the other weights >= 0."""
+def fit(x: list[list[float]], y: list[int], prior: float | None = None) -> list[float]:
+    """Logistic regression, column 0 = intercept; active-set Newton keeps the other weights >= 0.
+    prior: weight the classes so attacks make up this share of the total weight."""
+    cw = [1.0] * len(y) if prior is None else class_weights(y, prior)
     active = list(range(len(x[0])))
     while True:
         w = [0.0] * len(x[0])
         for _ in range(30):
             grad = [0.0] * len(active)
             hess = [[0.0] * len(active) for _ in active]
-            for xi, yi in zip(x, y):
+            for xi, yi, c in zip(x, y, cw):
                 p = sigmoid(sum(w[j] * xi[j] for j in active))
-                r = p * (1 - p)
+                r = c * p * (1 - p)
                 for a, ja in enumerate(active):
-                    grad[a] += (p - yi) * xi[ja]
+                    grad[a] += c * (p - yi) * xi[ja]
                     for b, jb in enumerate(active):
                         hess[a][b] += r * xi[ja] * xi[jb]
             for a, ja in enumerate(active):
@@ -150,16 +158,26 @@ def operating(y: list[int], p: list[float], threshold: float, allowed: list[bool
             "false_alerts_per_10k": round(m["false_positive_rate"] * 10_000, 1), "precision": m["precision"]}
 
 
-def reliability(y: list[int], p: list[float], bins: int = 10) -> tuple[list[tuple], float]:
+def reliability(y: list[int], p: list[float], bins: int = 10,
+                weights: list[float] | None = None) -> tuple[list[tuple], float]:
+    """weights: per-row weights (class_weights) so the bins compare at the prior the fit assumed."""
+    wt = weights or [1.0] * len(p)
     table, ece = [], 0.0
     for b in range(bins):
         idx = [i for i, pi in enumerate(p) if b / bins <= pi < (b + 1) / bins or (b == bins - 1 and pi == 1.0)]
         if idx:
-            predicted = sum(p[i] for i in idx) / len(idx)
-            observed = sum(y[i] for i in idx) / len(idx)
+            total = sum(wt[i] for i in idx)
+            predicted = sum(wt[i] * p[i] for i in idx) / total
+            observed = sum(wt[i] * y[i] for i in idx) / total
             table.append((f"{b / bins:.1f}-{(b + 1) / bins:.1f}", len(idx), predicted, observed))
-            ece += abs(predicted - observed) * len(idx) / len(p)
+            ece += abs(predicted - observed) * total / sum(wt)
     return table, ece
+
+
+def class_weights(y: list[int], prior: float) -> list[float]:
+    """Row weights that make attacks `prior` of the total weight (attacks weighted, benign rows 1)."""
+    pos = sum(y)
+    return [prior / (1 - prior) * (len(y) - pos) / pos if yi else 1.0 for yi in y]
 
 
 def _outcome(raw: str, threshold: float, w: list[float], names: list[str]) -> str:
@@ -277,16 +295,28 @@ def main() -> int:
     train = [r for r in rows if not r["test"]]
     test = [r for r in rows if r["test"]]
 
-    w = fit([[1.0, *r["scores"]] for r in train], [r["label"] for r in train])
+    w = fit([[1.0, *r["scores"]] for r in train], [r["label"] for r in train], TRAIN_PRIOR)
+    raw_prior = sum(r["label"] for r in train) / len(train)
     for r in rows:
         r["p"] = sigmoid(w[0] + sum(wi * s for wi, s in zip(w[1:], r["scores"])))
 
     y = [r["label"] for r in test]
     p = [r["p"] for r in test]
-    table, ece = reliability(y, p)
+    # measured at TRAIN_PRIOR like the fit: the raw test share differs, and calibration error depends on the prior
+    tw = class_weights(y, TRAIN_PRIOR)
+    table, ece = reliability(y, p, weights=tw)
+    # Brands matched as whole tokens, or whose keywords are all shorter than MIN_FUZZY_LEN ('meta', 'ndax', 'zalo'),
+    # are never matched through a spelling edit by design, so dnstwist's edits of them ('mela.com') mostly score as
+    # benign. The *_typo_matched metrics leave those attacks out: it tracks the detection the brands' typo matching can do.
+    untyped = {d for b in bundled().brands for d in b["domains"]
+               if b.get("whole_token_only", False) or max(map(len, b["keywords"])) < MIN_FUZZY_LEN}
+    typed_rows = [r for r in test if not (r["label"] and r["group"] in untyped)]
     metrics = {
         "roc_auc": round(roc_auc(y, p), 4),
-        "brier": round(sum((pi - yi) ** 2 for pi, yi in zip(p, y)) / len(y), 4),
+        "roc_auc_typo_matched": round(roc_auc([r["label"] for r in typed_rows], [r["p"] for r in typed_rows]), 4),
+        "at_suspicious_typo_matched": confusion([r["label"] for r in typed_rows],
+                                                [r["p"] >= THRESHOLDS["suspicious"] for r in typed_rows]),
+        "brier": round(sum(wi * (pi - yi) ** 2 for pi, yi, wi in zip(p, y, tw)) / sum(tw), 4),
         "ece": round(ece, 4),
         "at_suspicious": confusion(y, [pi >= THRESHOLDS["suspicious"] for pi in p]),
         "at_malicious": confusion(y, [pi >= THRESHOLDS["malicious"] and r["independent"] for pi, r in zip(p, test)]),
@@ -319,8 +349,8 @@ def main() -> int:
         "dataset": {"file": "benchmark/dataset.jsonl", "sha256": hashlib.sha256(raw).hexdigest(),
                     "rows": len(rows), "attacks": sum(r["label"] for r in rows),
                     "train_rows": len(train), "test_rows": len(test),
-                    # share of attacks the fusion was fitted on: its probabilities assume this base rate
-                    "train_prior": round(sum(r["label"] for r in train) / len(train), 6)},
+                    # base rate the probabilities assume (TRAIN_PRIOR); raw_train_prior is the dataset's own
+                    "train_prior": TRAIN_PRIOR, "raw_train_prior": round(raw_prior, 6)},
         "test_metrics": metrics,
         "operating_points": list(grid.values()),   # test-split rates for common alert budgets
         "operating_curve": curve,                  # train split: used by --max-fpr
@@ -353,7 +383,7 @@ def main() -> int:
             (f"đã hiệu chỉnh, p >= {THRESHOLDS['malicious']} (MALICIOUS)", metrics["at_malicious"]),
             ("luật mức độ, không hiệu chỉnh: SUSPICIOUS trở lên", baseline["suspicious_or_worse"]),
             ("luật mức độ, không hiệu chỉnh: MALICIOUS", baseline["malicious"])]],
-        "", f"ROC-AUC **{metrics['roc_auc']}**, Brier score {metrics['brier']}, "
+        "", f"ROC-AUC **{metrics['roc_auc']}** (brands with typo matching: {metrics['roc_auc_typo_matched']}), Brier score {metrics['brier']}, "
             f"sai số hiệu chỉnh kỳ vọng (ECE) {metrics['ece']}.", "",
         *visual_rule_section(profiles, test), "## Hồ sơ rủi ro (risk profiles)", "",
         "Ngưỡng chọn trên tập train theo mục tiêu tỷ lệ báo nhầm, đo lại trên tập test. "

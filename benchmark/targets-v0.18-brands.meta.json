@@ -1,0 +1,53 @@
+{
+  "file": "benchmark/.cache/targets-v0.18-brands.json",
+  "sha256": "ba1ba71bb48ba96a68e5a3d57fb0c952c7be7849bb8b391563f1d5609ec880d0",
+  "brand_targets": 27377,
+  "benign_crux": 4468,
+  "new_keywords": [
+    "trezor",
+    "instagram",
+    "meta",
+    "netflix",
+    "ndax",
+    "allegro",
+    "kucoin",
+    "robinhood",
+    "tiktok",
+    "itrustcapital",
+    "uphold",
+    "blockfi",
+    "opensea",
+    "dana",
+    "gemini",
+    "verizon",
+    "dhl",
+    "booking",
+    "roblox",
+    "xfinity",
+    "moonpay",
+    "ebay",
+    "spotify",
+    "steam",
+    "exodus",
+    "binance",
+    "imtoken",
+    "smbc",
+    "vpass",
+    "airbnb",
+    "chase",
+    "kraken",
+    "cryptocom",
+    "docusign",
+    "yahoo",
+    "adobe",
+    "telstra"
+  ],
+  "brands_json_sha256_before": "9755ba717c74a860735689946474928b714d03e1cc09acd8f2c28a1db7f159b2",
+  "openphish": {
+    "repo": "https://github.com/openphish/public_feed",
+    "commit": "cd3df159544e349cb8cf070f595d5d7509b3d284"
+  },
+  "crux": {
+    "commit": "35ba243941defcd21882b134d9dd354824922482"
+  }
+}

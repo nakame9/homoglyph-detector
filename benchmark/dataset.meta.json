@@ -1,7 +1,7 @@
 {
-  "brands_sha256": "9755ba717c74a860735689946474928b714d03e1cc09acd8f2c28a1db7f159b2",
-  "dataset_sha256": "5d1f3132c90721fe5a59af37d92dc3c3c992cbfc41506539062735add3a7fa09",
-  "rows": 17626,
+  "brands_sha256": "87498fc901c286fd325cb65c3da417918c1b2fb92eb00a29163978804d6ddac7",
+  "dataset_sha256": "3d4ff06f7e6a54df0d2f5fc5fdfc3b0304b4a8bd292024dbba5028b189923aed",
+  "rows": 26271,
   "opendns_commit": "59bc34f845b92900c19a64d6ea55896e054e976a",
   "dnstwist_version": "20250130",
   "seed": 2026
