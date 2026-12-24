@@ -1,5 +1,7 @@
 import codecs
+import errno
 import json
+import subprocess
 import sys
 import unicodedata
 from pathlib import Path
@@ -320,3 +322,26 @@ def test_a_closed_pipe_is_not_a_data_error(argv, monkeypatch, capsys):
     monkeypatch.setattr(sys, "stdout", _ClosedPipe())
     assert main(argv) == 141                      # 128 + SIGPIPE, as a shell reports it; never 0-3
     assert "data error" not in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("args", [["--version"], ["--help"], ["paypal.com"], ["--json", *["example.org"] * 20]])
+def test_a_really_closed_pipe_exits_141_quietly(args):
+    """A real pipe: short output fails only at the final flush, and Windows reports EINVAL, not BrokenPipeError."""
+    code = ("import os, sys\n"
+            "from homoglyph_detector.cli import main\n"
+            "reader, writer = os.pipe()\n"
+            "os.close(reader)\n"
+            "os.dup2(writer, sys.stdout.fileno())\n"
+            "os.close(writer)\n"
+            "raise SystemExit(main(sys.argv[1:]))\n")
+    result = subprocess.run([sys.executable, "-c", code, *args], capture_output=True)
+    assert (result.returncode, result.stderr) == (141, b"")
+
+
+def test_an_input_file_that_cannot_be_opened_is_still_a_data_error(monkeypatch, capsys):
+    def invalid_name(path, *args, **kwargs):   # what Windows raises for a name such as 'a?b.txt'
+        raise OSError(errno.EINVAL, "Invalid argument", path)
+
+    monkeypatch.setattr("homoglyph_detector.cli.open", invalid_name, raising=False)
+    assert main(["-f", "a?b.txt"]) == 3
+    assert "data error" in capsys.readouterr().err

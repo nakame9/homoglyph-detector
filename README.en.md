@@ -42,6 +42,7 @@ homoglyph-detector x.vn --brands "org.json#sha256=<hex>"   # add your organizati
 | 1 | at least one SUSPICIOUS, including inputs that could not be scored |
 | 2 | at least one MALICIOUS |
 | 3 | invalid arguments, invalid data, a non-UTF-8 file or a batch limit |
+| 141 | the reader of the output closed the pipe early (`... \| head -1`); not a verdict |
 
 ```python
 from homoglyph_detector import analyze

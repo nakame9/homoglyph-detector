@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import os
 import sys
@@ -128,7 +129,8 @@ def main(argv: list[str] | None = None) -> int:
         prog="homoglyph-detector",
         description="Detect look-alike (homoglyph) domains, emails, URLs and names.",
         epilog="Exit code: 0 all safe, 1 something suspicious, 2 something malicious, "
-               "3 invalid arguments, invalid data or batch limit exceeded (no verdict given).",
+               "3 invalid arguments, invalid data or batch limit exceeded (no verdict given); "
+               "141 the reader of the output closed the pipe.",
     )
     parser.add_argument("inputs", nargs="*", help="domains, emails, URLs or names")
     source = parser.add_mutually_exclusive_group()
@@ -161,22 +163,30 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rdap", action="store_true",
                         help="online: look up when a little-known domain was registered (RDAP) and flag new ones; "
                              "sends only the registrable domain, never for popular sites; the verdict is unchanged")
-    args = parser.parse_args(argv)
     try:
         if isinstance(sys.stdout, TextIOWrapper):
             # Windows reports NUL as a terminal, so a "terminal" may still have a legacy code page: never crash on it
             sys.stdout.reconfigure(**({} if sys.stdout.isatty() else {"encoding": "utf-8"}), errors="backslashreplace")
-        return _run(parser, args)
-    except BrokenPipeError:   # the reader closed the pipe ('... | head -1'): not a data error
-        try:   # stop the interpreter from flushing into the closed pipe again on exit
-            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
-        except (OSError, ValueError):
-            pass
-        return CLOSED_PIPE
+        try:
+            return _run(parser, parser.parse_args(argv))
+        finally:   # short output, --help included, meets a closed pipe only when it is flushed
+            print(end="", flush=True)
     # UnicodeDecodeError: an input file or stdin that is not UTF-8; the whole batch is refused, no rows printed
     except (DataIntegrityError, BrandDBError, BatchLimitError, EmailInputError, OSError, UnicodeDecodeError) as error:
+        if _is_closed_pipe(error):   # the reader went away ('... | head -1'): not a data error
+            try:   # stop the interpreter from flushing into the closed pipe again on exit
+                os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+            except (OSError, ValueError):
+                pass
+            return CLOSED_PIPE
         print(f"homoglyph-detector: data error: {visible(str(error))}", file=sys.stderr)
         return DATA_ERROR
+
+
+def _is_closed_pipe(error: Exception) -> bool:
+    """Windows reports a closed pipe as EINVAL; a file that cannot be opened gives EINVAL too, but names the file."""
+    return isinstance(error, BrokenPipeError) or (
+        os.name == "nt" and isinstance(error, OSError) and error.errno == errno.EINVAL and error.filename is None)
 
 
 def _policy(parser: argparse.ArgumentParser, args: argparse.Namespace) -> dict:

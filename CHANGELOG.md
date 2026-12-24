@@ -15,6 +15,7 @@
 ### Sửa
 - Domain dưới hậu tố dành cho cơ quan nhà nước (`gov`, `gob`, `gouv`, `govt`, `mil`) không còn bị báo là dùng tên thương hiệu: `zsk.trezor.gov.rs` là kho bạc Serbia.
 - `ucoin.net` (trang sưu tầm tiền xu) không còn bị coi là lỗi gõ của KuCoin: `coin` vào cùng quy tắc từ thông dụng với `cloud` và `mail`.
+- **Pipe bị đóng sớm (`homoglyph-detector ... | head -1`) luôn thoát im lặng với mã 141.** Trước đây output ngắn và `--help` chỉ gặp lỗi lúc Python kết thúc (mã 120 kèm thông báo lỗi), và trên Windows `--json` báo `data error` với mã 3 vì Windows trả `EINVAL` thay cho `BrokenPipeError`. File không mở được vẫn ra mã 3.
 
 ### Tài liệu
 - **Đo lại trên dữ liệu thật với Brand DB 1.4.0** (`benchmark/REAL_WORLD.md`). Profile `default` gắn cờ 11,0% mẫu phishing ngẫu nhiên (trước là 5,8%). Báo nhầm trên 41.620 domain hợp lệ gần như không đổi (120, trước là 121). Tỷ lệ trong nhóm có từ khóa thương hiệu là 68,2% (trước là 80,9%), vì nhóm này rộng gấp đôi và nhiều từ khóa mới là từ thường.
