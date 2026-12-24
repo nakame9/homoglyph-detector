@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Real-world evaluation: real phishing, international benign domains, time, adversarial variants, calibration.
 
-    python benchmark/real_world.py            # needs network on first run; ~10 minutes on 2 cores
+    python benchmark/real_world.py            # needs network on first run; ~2 minutes on 12 cores after that
     python benchmark/real_world.py prepare-baseline --help   # offline, independently labeled URL export
 
 Writes benchmark/REAL_WORLD.md and docs/img/reliability.svg. Reads benchmark/adversarial.jsonl as a fixed fixture
@@ -43,7 +43,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "benchmark"))
-from calibrate import fit, reliability, roc_auc, sigmoid  # noqa: E402
+from calibrate import TRAIN_PRIOR, class_weights, fit, reliability, roc_auc, sigmoid  # noqa: E402
 
 from homoglyph_detector.analyzer import run_engines  # noqa: E402
 from homoglyph_detector.brands import load, resolve  # noqa: E402
@@ -199,8 +199,9 @@ def recall_at_fpr(y: list[int], p: list[float], max_fpr: float) -> tuple[float, 
     return sum(pi >= t for pi in positives) / len(positives), t
 
 
-def brier(y: list[int], p: list[float]) -> float:
-    return sum((pi - yi) ** 2 for pi, yi in zip(p, y)) / len(y)
+def brier(y: list[int], p: list[float], weights: list[float] | None = None) -> float:
+    weights = weights or [1.0] * len(y)
+    return sum(wi * (pi - yi) ** 2 for wi, pi, yi in zip(weights, p, y)) / sum(weights)
 
 
 TECHNIQUE_DESCRIPTIONS = {
@@ -220,15 +221,15 @@ TECHNIQUE_DESCRIPTIONS = {
 
 # --- figure -----------------------------------------------------------------------
 
-def reliability_figure(curves: dict[str, tuple[list[int], list[float]]]) -> None:
+def reliability_figure(curves: dict[str, tuple[list[int], list[float], list[float] | None]]) -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     matplotlib.rcParams["svg.hashsalt"] = "homoglyph-detector"
     fig, ax = plt.subplots(figsize=(6.4, 5.2))
     ax.plot([0, 1], [0, 1], color="#888", linestyle="--", linewidth=1, label="hiệu chỉnh hoàn hảo")
-    for (label, (y, p)), color in zip(curves.items(), ["#2563eb", "#dc2626", "#16a34a", "#9333ea"]):
-        table, ece = reliability(y, p)
+    for (label, (y, p, weights)), color in zip(curves.items(), ["#2563eb", "#dc2626", "#16a34a", "#9333ea"]):
+        table, ece = reliability(y, p, weights=weights)
         xs = [row[2] for row in table]
         ys = [row[3] for row in table]
         ax.plot(xs, ys, marker="o", color=color, label=f"{label} (ECE {ece:.3f})")
@@ -408,7 +409,7 @@ def main() -> int:
     for cat in categories:
         rest = [(s, y) for s, y, c in syn_rows if c != cat]
         held = [s for s, y, c in syn_rows if c == cat]
-        w = fit([[1.0, *s] for s, _ in rest], [y for _, y in rest])
+        w = fit([[1.0, *s] for s, _ in rest], [y for _, y in rest], TRAIN_PRIOR)   # as production is fitted
         seen = sum(prob(w0, s) >= 0.5 for s in held) / len(held)
         unseen = sum(prob(w, s) >= 0.5 for s in held) / len(held)
         lines.append(f"| {cat} | {pct(seen)} | {pct(unseen)} |")
@@ -434,14 +435,19 @@ def main() -> int:
     real_prior = sum(y_real) / len(y_real)
     p_adj = [at_base_rate(p, real_prior) for p in p_real]
     p_time = [prob(w_time, scores[h]) for h, _ in real_test]
-    curves = {"benchmark tổng hợp, tập test": (y_syn, p_syn), "phishing thật sau mốc, production": (y_real, p_real),
-              f"như trên, hiệu chỉnh base rate {dec(real_prior, 2)}": (y_real, p_adj), "phishing thật, fit trên quá khứ": (y_real, p_time)}
+    # the synthetic set is weighted to the attack share production is fitted at, as in RESULTS.md
+    curves = {"benchmark tổng hợp, tập test": (y_syn, p_syn, class_weights(y_syn, TRAIN_PRIOR)),
+              "phishing thật sau mốc, production": (y_real, p_real, None),
+              f"như trên, hiệu chỉnh base rate {dec(real_prior, 2)}": (y_real, p_adj, None),
+              "phishing thật, fit trên quá khứ": (y_real, p_time, None)}
     reliability_figure(curves)
     lines += ["## 5. Hiệu chỉnh xác suất (calibration)", "",
               "![Reliability diagram](../docs/img/reliability.svg)", "",
               "| đánh giá | tỷ lệ tấn công | Brier | ECE |", "|---|---|---|---|"]
-    for label, (y, p) in curves.items():
-        lines.append(f"| {label} | {pct(sum(y) / len(y))} | {dec(brier(y, p), 4)} | {dec(reliability(y, p)[1], 4)} |")
+    for label, (y, p, weights) in curves.items():
+        share = TRAIN_PRIOR if weights else sum(y) / len(y)
+        lines.append(f"| {label} | {pct(share)} | {dec(brier(y, p, weights), 4)} | "
+                     f"{dec(reliability(y, p, weights=weights)[1], 4)} |")
     prior = model["dataset"]["train_prior"]
     lines += ["", f"Xác suất của mô hình production giả định tỷ lệ tấn công {pct(prior)} (tập train của benchmark). "
               "Precision thật khi triển khai, với recall và FPR đo trên phishing thật sau mốc (profile default):", "",

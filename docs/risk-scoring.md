@@ -13,22 +13,22 @@ Mã nguồn: `scoring.py` (chọn ngưỡng), `benchmark/calibrate.py` (định 
 
 ## Vì sao chính sách tính bằng tỷ lệ báo nhầm, không phải precision
 
-Precision phụ thuộc vào **tỷ lệ tấn công** trong lưu lượng; tỷ lệ báo nhầm (FPR) và recall thì không. Ví dụ với profile `browser` (recall 0.64, FPR 0.0026):
+Precision phụ thuộc vào **tỷ lệ tấn công** trong lưu lượng; tỷ lệ báo nhầm (FPR) và recall thì không. Ví dụ với profile `browser` (recall 0.55, FPR 0.0010):
 
-- trên benchmark (khoảng 1 tấn công / 2 domain hợp lệ), precision là 0.99;
-- trong lưu lượng có 1 tấn công trên 1.000 domain, mỗi 100.000 domain có 100 tấn công (bắt được khoảng 64) và 99.900 domain hợp lệ (báo nhầm khoảng 260): precision chỉ còn khoảng 20%.
+- trên tập test của benchmark (nhiều tấn công hơn domain hợp lệ), precision trên 0.99;
+- trong lưu lượng có 1 tấn công trên 1.000 domain, mỗi 100.000 domain có 100 tấn công (bắt được khoảng 55) và 99.900 domain hợp lệ (báo nhầm khoảng 100): precision chỉ còn khoảng 35%.
 
 Cùng một ngưỡng, precision khác hẳn nhau, nhưng "số báo nhầm trên 10.000 domain hợp lệ" vẫn giữ nguyên. Đó là đơn vị mà người vận hành lập kế hoạch được: số cảnh báo sai mỗi ngày = FPR × số domain hợp lệ mỗi ngày.
 
 ## Các profile có sẵn
 
-Số liệu đo trên tập test của benchmark (domain mô hình chưa thấy). "Báo nhầm / 10k" là số cảnh báo sai trên 10.000 domain hợp lệ.
+Số liệu đo trên tập test của benchmark (domain mô hình chưa thấy), Brand DB 1.4.0; số của bản đang cài xem bằng `--profiles`. "Báo nhầm / 10k" là số cảnh báo sai trên 10.000 domain hợp lệ.
 
 | Profile | Môi trường | Ngưỡng SUSPICIOUS | recall | báo nhầm / 10k | Ngưỡng MALICIOUS | recall | báo nhầm / 10k |
 |---|---|---|---|---|---|---|---|
-| `default` | dùng chung | 0.50 | 0.87 | 160 | 0.90 | 0.64 | 26 |
-| `banking` | ngân hàng, thanh toán | 0.27 | 0.87 | 160 | 0.27 | 0.87 | 160 |
-| `browser` | trình duyệt cá nhân | 0.84 | 0.64 | 26 | 0.98 | 0.18 | 6 |
+| `default` | dùng chung | 0.50 | 0.73 | 140 | 0.90 | 0.49 | 10 |
+| `banking` | ngân hàng, thanh toán | 0.32 | 0.73 | 140 | 0.32 | 0.60 | 137 |
+| `browser` | trình duyệt cá nhân | 0.87 | 0.55 | 10 | 0.985 | 0.12 | 6 |
 
 - **`default`** — ngưỡng xác suất dễ hiểu: SUSPICIOUS khi khả năng tấn công cao hơn không (0.5), MALICIOUS khi 9 trên 10.
 - **`banking`** — có bằng chứng là chặn (MALICIOUS), kể cả combosquat như `paypal-login.com`; báo nhầm được xử lý bằng xác thực bổ sung. Mục tiêu: FPR ≤ 5% / 2%.
@@ -74,9 +74,9 @@ Các điểm vận hành hiện có (ngưỡng chọn trên tập train, số li
 
 | Ngân sách FPR tối đa | Ngưỡng | recall | báo nhầm / 10k |
 |---|---|---|---|
-| 0.0002 | 0.99 | 0.18 | 6 |
-| 0.0005 | 0.89 | 0.62 | 10 |
-| 0.02 | 0.34 | 0.83 | 140 |
+| 0.0002 | 0.985 | 0.16 | 6 |
+| 0.001 | 0.87 | 0.55 | 10 |
+| 0.02 | 0.32 | 0.73 | 140 |
 
 ## Quy tắc visual-only
 
@@ -84,12 +84,12 @@ Các điểm vận hành hiện có (ngưỡng chọn trên tập train, số li
 
 ## Xác suất theo tỷ lệ tấn công của bạn
 
-`risk_score` và `probability` đúng với tỷ lệ tấn công của benchmark (khoảng 37%). Khi biết tỷ lệ tấn công trong lưu lượng của mình, dùng `--base-rate`:
+`risk_score` và `probability` đúng với tỷ lệ tấn công mà mô hình được fit (42,7%). Khi biết tỷ lệ tấn công trong lưu lượng của mình, dùng `--base-rate`:
 
 ```bash
 homoglyph-detector paypal-login.com --base-rate 0.001
-#     risk    : 81/100 ...
-#     at base rate 0.001: P(attack) = 0.0070
+#     risk    : 86/100 ...
+#     at base rate 0.001: P(attack) = 0.0085
 ```
 
 Verdict không đổi, vì profile chọn ngưỡng theo tỷ lệ báo nhầm. Hiệu chỉnh này chỉ sửa được lệch tỷ lệ, không sửa được việc phishing thật trông khác benchmark: xem [đánh giá thực tế](benchmark.md#xác-suất-không-phải-tỷ-lệ-tấn-công-thật).

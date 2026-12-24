@@ -108,7 +108,7 @@ Commit các file trong `data/` cùng `RESULTS.md`.
 Nên chạy trước mỗi lần phát hành, hoặc sau khi đổi engine hay brand database:
 
 ```bash
-python benchmark/real_world.py    # ~45 phút lần đầu; cập nhật benchmark/REAL_WORLD.md và docs/img/reliability.svg
+python benchmark/real_world.py    # khoảng 2 phút trên 12 lõi khi đã tải dữ liệu; cập nhật benchmark/REAL_WORLD.md và docs/img/reliability.svg
 git diff benchmark/REAL_WORLD.md
 ```
 

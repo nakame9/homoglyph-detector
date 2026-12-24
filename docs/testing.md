@@ -12,7 +12,7 @@ Mục tiêu kỹ thuật: **recall cao trên tập tấn công giả mạo đã 
 | Differential testing IDNA | `tests/test_idna_differential.py` | IDNA2003 (codec có sẵn của Python, dùng trong `socket` / `urllib`) so với IDNA2008 + UTS #46 (thư viện `idna`, như trình duyệt) |
 | Golden test corpus | `tests/golden/corpus.jsonl`, `tests/test_golden.py` | 153 ca gán nhãn thủ công, đủ 10 nhóm bắt buộc |
 | Regression testing | `tests/golden/snapshot.jsonl` | kết luận và bằng chứng của từng ca golden dưới mọi profile; đổi gì cũng phải review |
-| Benchmark | `benchmark/` | precision, recall, FPR, FNR, độ trễ trên 15.805 domain (xem [benchmark](benchmark.md)) |
+| Benchmark | `benchmark/` | precision, recall, FPR, FNR, độ trễ trên 26.271 domain (xem [benchmark](benchmark.md)) |
 | Đánh giá thực tế | `benchmark/real_world.py` | phishing thật (OpenPhish), web thật (CrUX), temporal validation, adversarial, calibration (xem [benchmark](benchmark.md#đánh-giá-thực-tế)) |
 | Adversarial | `benchmark/adversarial.jsonl` | 203 biến thể từ 11 kỹ thuật chưa từng dùng khi phát triển, và leave-one-technique-out |
 
@@ -83,18 +83,18 @@ Golden corpus, profile `default` (gắn cờ = SUSPICIOUS trở lên):
 | bidi_override | 100% (7/7) | 0% | – |
 | vietnamese | – | – | 0% (0/15) |
 | multilingual_legit | – | – | 0% (0/27) |
-| multi_level_suffix | 100% (7/7) | 0% | 14,3% (1/7, lỗi đã biết) |
-| url_edge | 71,4% (5/7) | 28,6% (2 lỗi đã biết) | 0% (0/7) |
+| multi_level_suffix | 100% (9/9) | 0% | 0% (0/8) |
+| url_edge | 100% (11/11) | 0% | 0% (0/10) |
 
-Mục tiêu kỹ thuật, theo profile:
+Mục tiêu kỹ thuật, theo profile (Brand DB 1.4.0):
 
 | Profile | recall: golden tấn công | recall: benchmark (test) | FPR: golden đa ngôn ngữ | FPR: top 10k (test) |
 |---|---|---|---|---|
-| default | 97,1% | 87,0% | 0% (0/45) | 1,4% |
-| banking | 97,1% | 87,0% | 0% (0/45) | 1,4% |
-| browser | 91,3% | 64,1% | 0% (0/45) | 0,2% |
+| default | 100% (75/75) | 72,7% | 0% (0/45) | 1,3% |
+| banking | 100% (75/75) | 72,8% | 0% (0/45) | 1,3% |
+| browser | 90,7% (68/75) | 55,2% | 0% (0/45) | 0,0% |
 
-Độ trễ phát hiện (một luồng, cả 5 engine, 15.805 domain): **p50 4,3 ms, p95 10,2 ms, p99 14,1 ms**, khoảng 200 domain/giây; lần gọi đầu (nạp và xác minh dữ liệu) khoảng 100 ms. Test `test_detection_latency_budget` chặn mọi thay đổi làm p95 vượt 100 ms. Số liệu mới nhất luôn ở [`benchmark/RESULTS.md`](../benchmark/RESULTS.md).
+Độ trễ phát hiện (một luồng, cả 5 engine, 26.271 domain, một máy AMD64 với Python 3.13): **p50 1,7 ms, p95 2,9 ms, p99 3,9 ms**, khoảng 555 domain/giây; lần gọi đầu (nạp và xác minh dữ liệu) khoảng 100 ms. Test `test_detection_latency_budget` chặn mọi thay đổi làm p95 vượt 100 ms. Số liệu mới nhất luôn ở [`benchmark/RESULTS.md`](../benchmark/RESULTS.md).
 
 **Đọc các con số cho đúng:** golden corpus đã được dùng để tìm và sửa lỗi, nên con số trên nó là **lạc quan**. Nó là bộ yêu cầu và chống hồi quy. Con số khách quan là tập test của benchmark (domain mô hình chưa thấy).
 

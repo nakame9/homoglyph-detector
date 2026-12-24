@@ -67,7 +67,7 @@ Cách `--rdap` tuân theo:
 
 Bootstrap có 381 máy chủ cho 1.205 TLD. Bảng trên phủ các nhà vận hành lớn nhất; khoảng 370 máy chủ nhỏ (phần lớn 1–5 TLD, nhiều TLD thương hiệu) chưa đọc.
 
-**Chủ dự án đã chọn hỏi thẳng CentralNic (05/12/2026); chờ trả lời.** Điều khoản của Nominet còn chặt hơn (cấm dùng lại cả một phần dữ liệu nếu không xin phép trước). Gốc vấn đề: điều khoản của CentralNic (`.xyz` và các TLD khác do CentralNic vận hành) cấm lưu dữ liệu và chỉ cho dùng để xác định chủ sở hữu domain. Cache 7 ngày và mục đích "tuổi domain" có thể không khớp. Có ba cách: bỏ cache cho máy chủ CentralNic, không tra các TLD đó, hoặc hỏi CentralNic.
+**CentralNic: không hỏi, giữ quy tắc không cache (quyết định của chủ dự án, 05/12/2026).** Điều khoản của CentralNic (`.xyz` và các TLD khác do CentralNic vận hành) cấm lưu dữ liệu và chỉ cho dùng để xác định chủ sở hữu domain, nên cache 7 ngày không khớp; mục đích "tuổi domain" vẫn chưa được CentralNic xác nhận. Điều khoản của Nominet còn chặt hơn (cấm dùng lại cả một phần dữ liệu nếu không xin phép trước), nên không tra.
 
 ### Chưa kiểm tra
 

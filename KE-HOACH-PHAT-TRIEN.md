@@ -107,7 +107,7 @@ Chốt sau thảo luận Codex ↔ Claude, mỗi bên 5 lượt. **Gemini bị b
   - Nút "báo nhầm" chép JSON đã lược thông tin vào clipboard.
   - Popup có trang tự kiểm tra.
 - **Cài bằng link GitHub:**
-  - README → Install để link store lên đầu. `AGENTS.md` trỏ tới cùng hướng dẫn: điều kiện cần, lệnh `pipx` ghim phiên bản PyPI, `--verify`, rồi một phép thử phát hiện offline.
+  - README → Install để link store lên đầu. `AGENTS.md` trỏ tới cùng hướng dẫn: điều kiện cần, lệnh `pipx` ghim tag GitHub (không dùng PyPI), `--verify`, rồi một phép thử phát hiện offline.
   - AI cài được CLI và mở được trang store. Bấm "Thêm vào Chrome" thì người dùng phải tự làm.
   - Thử trên máy sạch Windows, macOS, Linux với đầu vào chỉ là URL GitHub.
 
@@ -141,7 +141,7 @@ Thử thật với `google.com` trên `rdap.verisign.com` trả về `registrati
   - Cần xác nhận cách `registrable()` xử lý phần private của PSL.
   - Tra RDAP cho trang con là vô nghĩa. Trang con trên nền tảng nên coi là "ít người biết", không tra tuổi.
   - **Đã làm ở 0.17:** `registrable()` giữ phần private của PSL (`x.github.io`). `--rdap` so với PSL chỉ phần ICANN: khác nhau thì là trang con trên nền tảng, không tra.
-- **Giới hạn tần suất** của từng máy chủ RDAP: chưa kiểm tra. `--rdap` ở 0.17 tra tuần tự, mỗi domain một lần mỗi lượt, cache 7 ngày; đo thật để lại trước 0.19.
+- **Giới hạn tần suất** của từng máy chủ RDAP: đã đọc điều khoản của các registry lớn, chưa đo thật. `--rdap` ở 0.17 tra tuần tự, mỗi domain một lần mỗi lượt, cache 7 ngày; đo thật để lại trước 0.19.
 - **Store review:** extension cần `host_permissions` tới các máy chủ RDAP. Chrome có thể soi kỹ quyền này. Có thể dùng optional permissions.
 - **Ngưỡng N ngày và cách đo thông báo:**
   - tỷ lệ lượt truy cập hợp lệ bị thông báo: cận trên 95% ≤ 1%, có báo cáo theo phiên;
@@ -153,14 +153,14 @@ Thử thật với `google.com` trên `rdap.verisign.com` trả về `registrati
 | Phiên bản | Nội dung |
 |---|---|
 | **0.16** | Quy tắc sàn userinfo mở rộng, chỉ ở `browser`: đóng băng `paypal.net@`, `apple.co@`, `g00gle.com@`, `paypa1.com@` cùng ca đối chứng hợp lệ. Chạy cổng URL và cổng host. Sinh lại `REAL_WORLD.md`. Gắn tag. |
-| **0.17** | PyPI qua Trusted Publishing có attestation. Tài liệu tiếng Anh. README Install và `AGENTS.md`. `--eml` chỉ đọc header. PR riêng cho báo nhầm từ thông dụng. **Thiết kế nửa online**: danh sách trang phổ biến từ CrUX, client RDAP có cache và fixture offline, `--rdap` cho CLI, xử lý host thuê trên nền tảng, đo giới hạn tần suất. Viết `docs/data-sources.md` và chính sách riêng tư (chỉ gửi registrable domain). Bắt đầu lấy mẫu cho holdout có nhãn (**đã làm**: `benchmark/holdout.py`, 2.000 + 2.000 host, chưa chấm, chưa rà nhãn). |
+| **0.17** | **Đã phát hành 05/12/2026**, trừ phần đo giới hạn tần suất. GitHub Releases có attestation, thay cho PyPI qua Trusted Publishing. Tài liệu tiếng Anh. README Install và `AGENTS.md`. `--eml` chỉ đọc header. PR riêng cho báo nhầm từ thông dụng. **Thiết kế nửa online**: danh sách trang phổ biến từ CrUX, client RDAP có cache và fixture offline, `--rdap` cho CLI, xử lý host thuê trên nền tảng, đo giới hạn tần suất. Viết `docs/data-sources.md` và chính sách riêng tư (chỉ gửi registrable domain). Bắt đầu lấy mẫu cho holdout có nhãn (**đã làm**: `benchmark/holdout.py`, 2.000 + 2.000 host, chưa chấm, chưa rà nhãn). |
 | **0.18** | Thử Pyodide rồi chọn engine. CI kiểm tra khớp verdict. Chrome alpha (cài unpacked cho người thử): kiểm tra điều hướng có test race redirect, chuột phải và dán, tự kiểm tra trong popup, giao diện Việt/Anh. |
 | **0.19** | Chrome Web Store beta unlisted, gửi sớm vì review như bản công khai, URL đăng trong README. Smoke test trên Edge. Kiểm tra người gửi trong Gmail (bật nếu muốn). Thông báo domain mới qua RDAP cùng danh sách trang phổ biến, có công tắc offline hoàn toàn. Nút báo nhầm. |
 | **0.20 RC** | Gửi Edge Add-ons. Thử khả năng dùng: ≥ 8/10 người mới tự cài, tự kiểm tra một người gửi trên màn hình webmail thật, và hiểu đúng cả hai loại thông báo. Chấm holdout một lần theo ngưỡng đã đóng băng. Chạy lại 30 ngày. Ngân sách tốc độ trong extension. |
 | **1.0** | Lên Chrome và Edge công khai, đạt mọi điều kiện bên dưới. |
 | **1.x** | Firefox, Outlook web, đánh giá Safari, tuổi domain cho `.vn` và `.io` (không có RDAP trong IANA bootstrap). |
 
-**Nếu bị trễ, cắt theo thứ tự:** tích hợp Gmail trước (ô dán đã thay được), rồi đến nút báo nhầm (dùng issue template). Các mốc không chờ nhau. Ví dụ, PyPI không phải chờ tìm xong nguồn dữ liệu.
+**Nếu bị trễ, cắt theo thứ tự:** tích hợp Gmail trước (ô dán đã thay được), rồi đến nút báo nhầm (dùng issue template). Các mốc không chờ nhau.
 
 ### Điều kiện ra 1.0
 
@@ -179,7 +179,7 @@ Thử thật với `google.com` trên `rdap.verisign.com` trả về `registrati
 - **URLhaus:** không phải CC0. Dùng thương mại có thể phải trả phí, và cấm dùng để huấn luyện mô hình AI nếu chưa có đồng ý ([abuse.ch](https://abuse.ch/terms-of-use/)). Chỉ dùng chạy thử cục bộ.
 - **PhreshPhish:** CC BY 4.0, nhưng chỉ cho nghiên cứu chống phishing ([trang dataset](https://huggingface.co/datasets/phreshphish/phreshphish)).
 - **Tranco:** có dùng dữ liệu Radar theo CC BY-NC, nên quyền phân phối lại chưa rõ. Chưa dùng.
-- **RDAP:** giao thức công khai, máy chủ của từng registry lấy từ [IANA bootstrap](https://data.iana.org/rdap/dns.json). Điều khoản dùng và giới hạn tần suất của từng registry chưa kiểm tra, sẽ ghi vào `docs/data-sources.md` ở 0.17.
+- **RDAP:** giao thức công khai, máy chủ của từng registry lấy từ [IANA bootstrap](https://data.iana.org/rdap/dns.json). Điều khoản của các registry lớn đã đọc ở 0.17, ghi trong [docs/data-sources.md](docs/data-sources.md); khoảng 370 máy chủ nhỏ chưa đọc, giới hạn tần suất thật chưa đo.
 
 ### Chủ dự án cần quyết
 

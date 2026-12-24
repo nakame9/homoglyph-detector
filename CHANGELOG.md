@@ -16,6 +16,11 @@
 - Domain dưới hậu tố dành cho cơ quan nhà nước (`gov`, `gob`, `gouv`, `govt`, `mil`) không còn bị báo là dùng tên thương hiệu: `zsk.trezor.gov.rs` là kho bạc Serbia.
 - `ucoin.net` (trang sưu tầm tiền xu) không còn bị coi là lỗi gõ của KuCoin: `coin` vào cùng quy tắc từ thông dụng với `cloud` và `mail`.
 
+### Tài liệu
+- **Đo lại trên dữ liệu thật với Brand DB 1.4.0** (`benchmark/REAL_WORLD.md`). Profile `default` gắn cờ 11,0% mẫu phishing ngẫu nhiên (trước là 5,8%). Báo nhầm trên 41.620 domain hợp lệ gần như không đổi (120, trước là 121). Tỷ lệ trong nhóm có từ khóa thương hiệu là 68,2% (trước là 80,9%), vì nhóm này rộng gấp đôi và nhiều từ khóa mới là từ thường.
+- `benchmark/real_world.py` fit và đo benchmark tổng hợp ở cùng tỉ lệ tấn công với mô hình production (`TRAIN_PRIOR`); trước đó nó dùng tỉ lệ thô của dataset, nên cột "khi chưa thấy" và ECE không so sánh được với `RESULTS.md`.
+- Cập nhật số liệu chép tay trong README và `docs/`. Ghi quyết định không hỏi CentralNic. Sửa các dòng lỗi thời về PyPI và điều khoản RDAP trong kế hoạch.
+
 ## [0.17.0] - 2026-12-05
 ### Thêm
 - **`--rdap`: tra ngày đăng ký cho domain ít người biết (nửa online).** Phần phát hiện vẫn offline. Chỉ khi bật `--rdap`, domain không có trong danh sách trang phổ biến (`data/popular-domains.list`, 8.340 registrable domain từ CrUX top 10.000) mới được tra qua RDAP, theo máy chủ trong IANA bootstrap đóng gói (`data/rdap-dns.json`). Chỉ gửi registrable domain. Domain đăng ký chưa tới 14 ngày được thông báo `NEW DOMAIN`, không đổi verdict hay mã thoát. Trang con trên nền tảng thuê (`*.github.io`, `*.pages.dev`) và TLD không có RDAP (`.vn`, `.io`) không bị tra. Kết quả có cache 7 ngày. Chi tiết và chính sách dữ liệu: [docs/data-sources.md](docs/data-sources.md).

@@ -59,7 +59,7 @@ report.to_integration_dict()    # redacted record for integrations; report.to_di
 - **Profiles** set the thresholds for each environment: `default`, `banking`, `browser`, or your own false-positive budget.
 - **Versioned brand database pinned by SHA-256** (48 brands: global, crypto, US, Vietnamese and others). Organizations can load their own; modified data stops the tool.
 
-**Scope:** this is a defense against impersonation of the **protected brands**, not a general phishing filter. On a random sample of real phishing hosts the default profile flags 5.8%, because most phishing names no protected brand ([real-world report](https://github.com/nakame9/homoglyph-detector/blob/main/benchmark/REAL_WORLD.md), in Vietnamese).
+**Scope:** this is a defense against impersonation of the **protected brands**, not a general phishing filter. On a random sample of real phishing hosts the default profile flags 11.0%, because most phishing names no protected brand ([real-world report](https://github.com/nakame9/homoglyph-detector/blob/main/benchmark/REAL_WORLD.md), in Vietnamese).
 
 ## Documentation
 
