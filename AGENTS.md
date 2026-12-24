@@ -8,13 +8,13 @@ The user may give you only this repository's link. Install the command-line tool
 2. Install with `pipx` (an isolated environment and a `homoglyph-detector` command on PATH). If `pipx` is missing, install it with `python -m pip install --user pipx` then `python -m pipx ensurepath`, or use `python -m pip install` in a virtual environment. The package is **not on PyPI**: install a tagged release from GitHub, choosing the newest tag at https://github.com/nakame9/homoglyph-detector/releases (or /tags):
 
    ```sh
-   pipx install "git+https://github.com/nakame9/homoglyph-detector@v0.17.0"
+   pipx install "git+https://github.com/nakame9/homoglyph-detector@v0.17.1"
    ```
 
    If `git` is missing, install the wheel attached to the release instead (releases from 0.17.0 on), for example:
 
    ```sh
-   pipx install https://github.com/nakame9/homoglyph-detector/releases/download/v0.17.0/homoglyph_detector-0.17.0-py3-none-any.whl
+   pipx install https://github.com/nakame9/homoglyph-detector/releases/download/v0.17.1/homoglyph_detector-0.17.1-py3-none-any.whl
    ```
 
    If the GitHub CLI is available, you can check the wheel's signed build provenance first: `gh attestation verify <file> --repo nakame9/homoglyph-detector`.
